@@ -15,6 +15,7 @@ import { EmergencyContactsCard } from "@/components/staff-profile/emergency-cont
 import { LeaveBalance } from "@/components/staff-profile/leave-balance"
 import { LifeCoverCard } from "@/components/staff-profile/life-cover-card"
 import { ProfileCard } from "@/components/staff-profile/profile-card"
+import { StaffLoginCard } from "@/components/staff-profile/staff-login-card"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -84,6 +85,7 @@ function ProfileLayout({ staff }: { staff: StaffMember }) {
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
       <div className="space-y-6">
         <ProfileCard staff={staff} />
+        <StaffLoginCard staff={staff} />
         <DetailsCard icon={FileTextIcon} title="Identity Documents">
           <DetailsList rows={identity} />
         </DetailsCard>

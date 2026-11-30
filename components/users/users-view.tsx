@@ -87,7 +87,7 @@ function UsersManager({ currentUserId }: { currentUserId: string }) {
       <PageHeader
         eyebrow="Access control"
         title="User Management"
-        description="Manage who can log in to MNC People and what they can do."
+        description="Manage admin and manager logins. Staff logins are created from each staff profile."
         action={
           <Button
             className="h-10 self-start rounded-full px-5"

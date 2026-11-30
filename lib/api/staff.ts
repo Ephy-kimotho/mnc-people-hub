@@ -95,6 +95,21 @@ export async function deleteStaff(staffId: string) {
   await axiosInstance.delete(`/staff/staff/${staffId}`)
 }
 
+export type StaffLoginResult = {
+  status: "created" | "linked"
+  username: string | null
+  password: string | null
+  note: string
+}
+
+// Creates (or links) a role=staff login for an existing staff profile.
+export async function createStaffLogin(staffId: string) {
+  const response = await axiosInstance.post<StaffLoginResult>(
+    `/staff/staff/${staffId}/account`
+  )
+  return response.data
+}
+
 export async function fetchEmergencyContacts(staffId: string) {
   const response = await axiosInstance.get<EmergencyContact[]>(
     `/staff/staff/${staffId}/emergency-contacts`
