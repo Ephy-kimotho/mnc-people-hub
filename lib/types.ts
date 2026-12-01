@@ -111,6 +111,10 @@ export type StaffMember = {
   is_active: boolean
   created_at: string
   auth_role: RoleName | null
+  // Returned only by POST /staff/staff when the login is provisioned
+  auto_username?: string | null
+  auto_password?: string | null
+  auto_user_note?: string | null
 }
 
 // The backend's document categories. They're sent lowercased.

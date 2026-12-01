@@ -3,10 +3,12 @@
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { Loader2Icon, MapPinIcon, ShieldIcon } from "lucide-react"
+import { useState } from "react"
 import toast from "react-hot-toast"
 import { Controller, useForm } from "react-hook-form"
 
 import { DatePicker } from "@/components/date-picker"
+import { LoginCredentials } from "@/components/staff/login-credentials"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -32,7 +34,7 @@ import { createStaff, staffKeys } from "@/lib/api/staff"
 import { ANNUAL_LEAVE_DAYS } from "@/lib/leave"
 import { staffSchema, type StaffValues } from "@/lib/schemas/staff"
 import { staffRoles } from "@/lib/staff"
-import type { StaffLocation } from "@/lib/types"
+import type { StaffLocation, StaffMember } from "@/lib/types"
 import { cn } from "@/lib/utils"
 
 type AddStaffDialogProps = {
@@ -48,31 +50,82 @@ export function AddStaffDialog({
   onOpenChange,
   locations,
 }: AddStaffDialogProps) {
+  const [created, setCreated] = useState<StaffMember>()
+
+  function handleOpenChange(next: boolean) {
+    if (!next) setCreated(undefined)
+    onOpenChange(next)
+  }
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent showCloseButton={false} className="gap-0 rounded-2xl p-0">
         <DialogHeader className="gap-1 border-b px-6 py-5">
           <DialogTitle className="text-lg font-semibold">
-            Add Staff Member
+            {created ? "Staff Member Added" : "Add Staff Member"}
           </DialogTitle>
           <DialogDescription>
-            Enter the details of your household employee.
+            {created
+              ? "The staff profile and login are ready."
+              : "Enter the details of your household employee."}
           </DialogDescription>
         </DialogHeader>
         {/* Radix unmounts the content when closed, so the form starts fresh each time */}
-        <AddStaffForm
-          locations={locations}
-          onDone={() => onOpenChange(false)}
-        />
+        {created ? (
+          <StaffCreated
+            member={created}
+            onDone={() => handleOpenChange(false)}
+          />
+        ) : (
+          <AddStaffForm locations={locations} onCreated={setCreated} />
+        )}
       </DialogContent>
     </Dialog>
   )
 }
 
+function StaffCreated({
+  member,
+  onDone,
+}: {
+  member: StaffMember
+  onDone: () => void
+}) {
+  const welcomeSent = Boolean(member.auto_password && member.email)
+
+  return (
+    <div className="space-y-5 px-6 py-5">
+      <LoginCredentials
+        username={member.auto_username ?? null}
+        password={member.auto_password ?? null}
+        note={member.auto_user_note ?? null}
+      />
+      {welcomeSent ? (
+        <p className="text-sm text-muted-foreground">
+          A welcome email was also sent to {member.email}.
+        </p>
+      ) : null}
+      {!member.email ? (
+        <p className="text-sm text-muted-foreground">
+          No email address was provided, so share the credentials above
+          directly.
+        </p>
+      ) : null}
+      <div className="flex justify-end border-t pt-4">
+        <Button className="h-11 rounded-xl px-6" onClick={onDone}>
+          Done
+        </Button>
+      </div>
+    </div>
+  )
+}
+
 function AddStaffForm({
   locations,
-  onDone,
-}: Pick<AddStaffDialogProps, "locations"> & { onDone: () => void }) {
+  onCreated,
+}: Pick<AddStaffDialogProps, "locations"> & {
+  onCreated: (member: StaffMember) => void
+}) {
   const queryClient = useQueryClient()
   const form = useForm<StaffValues>({
     resolver: zodResolver(staffSchema),
@@ -95,11 +148,11 @@ function AddStaffForm({
       )
       return createStaff(values, location?.name ?? "")
     },
-    onSuccess: (_member, values) => {
+    onSuccess: (member, values) => {
       void queryClient.invalidateQueries({ queryKey: staffKeys.all })
       void queryClient.invalidateQueries({ queryKey: locationsKey })
       toast.success(`${values.full_name} has been added`)
-      onDone()
+      onCreated(member)
     },
     onError: (error) => {
       toast.error(getErrorMessage(error, "Couldn't add this staff member."))
