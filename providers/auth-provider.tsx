@@ -124,6 +124,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const [status, setStatus] = useState<AuthStatus>("loading")
   const [warning, setWarning] = useState<"idle" | "absolute" | null>(null)
   const [secondsLeft, setSecondsLeft] = useState(0)
+  const [checkNonce, setCheckNonce] = useState(0)
   const bootstrapped = useRef(false)
   const lastActivityWrite = useRef(0)
   const expiring = useRef(false)
@@ -221,22 +222,28 @@ export function AuthProvider({ children }: PropsWithChildren) {
         (user.session_expires_at
           ? new Date(user.session_expires_at).getTime()
           : readSessionExpiry()) ?? null
-      if (!absolute) return
 
       const lastActivity = readLastActivity() ?? now
       const idle = idleDeadline(lastActivity)
-      const absoluteLeft = Math.max(0, Math.floor((absolute - now) / 1000))
+      const absoluteLeft = absolute
+        ? Math.max(0, Math.floor((absolute - now) / 1000))
+        : null
       const idleLeft = Math.max(0, Math.floor((idle - now) / 1000))
 
-      if (now >= absolute || now >= idle) {
+      if ((absolute !== null && now >= absolute) || now >= idle) {
         expiring.current = true
-        setWarning(now >= absolute ? "absolute" : "idle")
+        setWarning(
+          absolute !== null && now >= absolute ? "absolute" : "idle"
+        )
         setSecondsLeft(0)
         void forceLogout()
         return
       }
 
-      if (absoluteLeft <= ABSOLUTE_WARNING_MS / 1000) {
+      if (
+        absoluteLeft !== null &&
+        absoluteLeft <= ABSOLUTE_WARNING_MS / 1000
+      ) {
         setWarning("absolute")
         setSecondsLeft(absoluteLeft)
         return
@@ -252,7 +259,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
     tick()
     const timer = window.setInterval(tick, 1000)
     return () => window.clearInterval(timer)
-  }, [status, user, forceLogout])
+  }, [status, user, forceLogout, checkNonce])
 
   // User interaction resets the idle clock, but never the absolute session.
   useEffect(() => {
@@ -266,20 +273,30 @@ export function AuthProvider({ children }: PropsWithChildren) {
       setWarning((current) => (current === "idle" ? null : current))
     }
 
-    function onVisibilityChange() {
-      if (document.visibilityState === "visible") markActivity()
-    }
-
     const events = ["pointerdown", "keydown", "touchstart", "scroll"]
     events.forEach((event) =>
       window.addEventListener(event, markActivity, { passive: true })
     )
-    document.addEventListener("visibilitychange", onVisibilityChange)
 
     return () => {
       events.forEach((event) => window.removeEventListener(event, markActivity))
-      document.removeEventListener("visibilitychange", onVisibilityChange)
     }
+  }, [status])
+
+  // Coming back to a discarded/backgrounded tab is not activity — re-check
+  // the deadlines immediately instead of silently resetting the idle clock.
+  useEffect(() => {
+    if (status !== "authenticated") return
+
+    function onVisibilityChange() {
+      if (document.visibilityState === "visible") {
+        setCheckNonce((value) => value + 1)
+      }
+    }
+
+    document.addEventListener("visibilitychange", onVisibilityChange)
+    return () =>
+      document.removeEventListener("visibilitychange", onVisibilityChange)
   }, [status])
 
   const staySignedIn = useCallback(() => {

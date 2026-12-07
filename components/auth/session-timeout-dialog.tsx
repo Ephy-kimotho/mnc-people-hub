@@ -43,7 +43,7 @@ export function SessionTimeoutDialog({
           </DialogTitle>
           <DialogDescription>
             {mode === "absolute"
-              ? "Your 8-hour session limit has been reached. Sign in again to continue."
+              ? "Your session limit has been reached. Sign in again to continue."
               : "You've been inactive. For security, you'll be signed out automatically."}
           </DialogDescription>
         </DialogHeader>
