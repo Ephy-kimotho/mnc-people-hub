@@ -25,6 +25,7 @@ import { getErrorMessage } from "@/lib/api/errors"
 import {
   propertyKeys,
   resolveMaintenance,
+  updateMaintenance,
 } from "@/lib/api/properties"
 import { canManageProperty } from "@/lib/permissions"
 import type { Maintenance } from "@/lib/types"
@@ -59,6 +60,17 @@ export function OperationsView() {
     },
     onError: (error) =>
       toast.error(getErrorMessage(error, "Couldn't resolve it.")),
+  })
+
+  const start = useMutation({
+    mutationFn: (id: string) =>
+      updateMaintenance(id, { status: "InProgress" }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: propertyKeys.all })
+      toast.success("Marked as in progress")
+    },
+    onError: (error) =>
+      toast.error(getErrorMessage(error, "Couldn't update the status.")),
   })
 
   const records = query.data ?? []
@@ -182,7 +194,9 @@ export function OperationsView() {
               record={record}
               canManage={canManage}
               pending={resolve.isPending}
+              starting={start.isPending}
               onView={() => setViewing(record)}
+              onStart={() => start.mutate(record.maintenance_id)}
               onResolve={() => resolve.mutate(record.maintenance_id)}
             />
           ))}
@@ -203,13 +217,17 @@ function OperationCard({
   record,
   canManage,
   pending,
+  starting,
   onView,
+  onStart,
   onResolve,
 }: {
   record: Maintenance
   canManage: boolean
   pending: boolean
+  starting: boolean
   onView: () => void
+  onStart: () => void
   onResolve: () => void
 }) {
   const attachment = record.photo_urls?.[0]?.split("/").pop()
@@ -272,7 +290,19 @@ function OperationCard({
           >
             View Details
           </Button>
-          {canManage && record.status !== "Resolved" ? (
+          {canManage && record.status === "Open" ? (
+            <Button
+              variant="outline"
+              className="h-9 rounded-full px-4"
+              disabled={starting}
+              onClick={onStart}
+            >
+              {starting && <Loader2Icon className="animate-spin" />}
+              Start work
+            </Button>
+          ) : null}
+          {canManage &&
+          !["Resolved", "Closed", "Cancelled"].includes(record.status) ? (
             <Button
               className="h-9 rounded-full bg-emerald-800 px-4 text-white hover:bg-emerald-900"
               disabled={pending}
