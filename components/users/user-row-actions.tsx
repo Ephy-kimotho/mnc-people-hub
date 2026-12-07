@@ -6,6 +6,7 @@ import {
   KeyRoundIcon,
   Loader2Icon,
   LockOpenIcon,
+  PhoneIcon,
   Trash2Icon,
   UserCheckIcon,
   UserXIcon,
@@ -35,6 +36,7 @@ import { getErrorMessage } from "@/lib/api/errors"
 import {
   changeUserAccess,
   resetUserPassword,
+  updateUserPhone,
   usersKeys,
   type UserAccessAction,
 } from "@/lib/api/users"
@@ -65,6 +67,9 @@ export function UserRowActions({
   const [resetOpen, setResetOpen] = useState(false)
   const [password, setPassword] = useState("")
   const [error, setError] = useState<string | null>(null)
+  const [phoneOpen, setPhoneOpen] = useState(false)
+  const [phone, setPhone] = useState(user.phone ?? "")
+  const [phoneError, setPhoneError] = useState<string | null>(null)
 
   const mutation = useMutation({
     mutationFn: (action: DirectAction) =>
@@ -89,6 +94,17 @@ export function UserRowActions({
     },
     onError: (err) =>
       setError(getErrorMessage(err, "Couldn't reset the password.")),
+  })
+
+  const savePhone = useMutation({
+    mutationFn: () => updateUserPhone(user.user_id, phone),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: usersKeys.all })
+      toast.success(`${name}'s WhatsApp number saved`)
+      setPhoneOpen(false)
+    },
+    onError: (err) =>
+      setPhoneError(getErrorMessage(err, "Couldn't save the phone number.")),
   })
 
   return (
@@ -118,6 +134,10 @@ export function UserRowActions({
           <DropdownMenuItem onSelect={() => setResetOpen(true)}>
             <KeyRoundIcon />
             Reset password
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => setPhoneOpen(true)}>
+            <PhoneIcon />
+            WhatsApp phone
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           {user.active ? (
@@ -193,6 +213,67 @@ export function UserRowActions({
               >
                 {reset.isPending && <Loader2Icon className="animate-spin" />}
                 Reset password
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={phoneOpen} onOpenChange={setPhoneOpen}>
+        <DialogContent className="gap-0 p-0">
+          <DialogHeader className="gap-1 border-b px-6 py-5">
+            <DialogTitle className="text-lg font-semibold">
+              {name}&apos;s WhatsApp number
+            </DialogTitle>
+            <DialogDescription>
+              Used to identify this admin or manager when they message the
+              WhatsApp assistant.
+            </DialogDescription>
+          </DialogHeader>
+          <form
+            onSubmit={(event) => {
+              event.preventDefault()
+              setPhoneError(null)
+              savePhone.mutate()
+            }}
+            noValidate
+          >
+            <fieldset
+              disabled={savePhone.isPending}
+              className="grid gap-2 px-6 py-5"
+            >
+              <FieldLabel htmlFor={`phone-${user.user_id}`}>
+                Phone number
+              </FieldLabel>
+              <Input
+                id={`phone-${user.user_id}`}
+                type="tel"
+                value={phone}
+                onChange={(event) => setPhone(event.target.value)}
+                placeholder="+254 7xx xxx xxx"
+                className="h-11 rounded-xl px-3.5"
+              />
+              <FieldError>{phoneError}</FieldError>
+            </fieldset>
+            <DialogFooter className="border-t px-6 py-4">
+              <Button
+                type="button"
+                variant="outline"
+                className="h-10 rounded-xl px-5"
+                onClick={() => setPhoneOpen(false)}
+                disabled={savePhone.isPending}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                className="h-10 rounded-xl px-5"
+                disabled={savePhone.isPending}
+              >
+                {savePhone.isPending && (
+                  <Loader2Icon className="animate-spin" />
+                )}
+                Save number
               </Button>
             </DialogFooter>
           </form>

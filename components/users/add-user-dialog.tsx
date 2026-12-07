@@ -63,6 +63,12 @@ const textFields = [
     placeholder: "jane@mangacapital.co.ke",
     type: "email",
   },
+  {
+    name: "phone",
+    label: "WhatsApp phone (optional)",
+    placeholder: "+254 7xx xxx xxx",
+    type: "tel",
+  },
 ] as const
 
 export function AddUserDialog({ open, onOpenChange }: AddUserDialogProps) {
@@ -88,6 +94,7 @@ function AddUserForm({ onCreated }: { onCreated: () => void }) {
       username: "",
       full_name: "",
       email: "",
+      phone: "",
       password: generatePassword(),
       role: "",
     },

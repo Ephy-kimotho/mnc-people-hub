@@ -92,8 +92,12 @@ export function NotificationsView() {
                     {item.subject ?? item.type}
                   </p>
                   <p className="truncate text-sm text-muted-foreground">
-                    {item.staff_name ?? item.recipient_email ?? "—"} ·{" "}
-                    {formatDateTime(item.created_at)}
+                    {item.channel === "whatsapp" ? "WhatsApp" : "Email"} ·{" "}
+                    {item.staff_name ??
+                      item.recipient_email ??
+                      item.recipient_phone ??
+                      "—"}{" "}
+                    · {formatDateTime(item.created_at)}
                   </p>
                   {item.error_message ? (
                     <p className="text-xs text-destructive">

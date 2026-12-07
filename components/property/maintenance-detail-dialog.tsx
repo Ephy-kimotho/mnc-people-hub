@@ -52,6 +52,15 @@ export function MaintenanceDetailDialog({
             ) : null}
 
             <dl className="grid gap-4 sm:grid-cols-2">
+              <Field label="Reference" value={record.reference} />
+              <Field
+                label="Source"
+                value={record.source === "whatsapp" ? "WhatsApp" : "Manual"}
+              />
+              <Field label="Tenant" value={record.tenant_name} />
+              <Field label="Property" value={record.property_alias} />
+              <Field label="Unit" value={record.unit_label} />
+              <Field label="Reporter phone" value={record.whatsapp_phone} />
               <Field label="Kind" value={record.kind} />
               <Field label="Category" value={record.category} />
               <Field label="Raised by" value={record.raised_by} />

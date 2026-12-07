@@ -49,6 +49,7 @@ export function OperationsView() {
   const [viewing, setViewing] = useState<Maintenance>()
   const [search, setSearch] = useState("")
   const [category, setCategory] = useState("all")
+  const [status, setStatus] = useState("all")
 
   const resolve = useMutation({
     mutationFn: (id: string) => resolveMaintenance(id),
@@ -68,14 +69,24 @@ export function OperationsView() {
   const filtered = records.filter((record) => {
     const matchesCategory =
       category === "all" || record.category === category
+    const matchesStatus = status === "all" || record.status === status
     const matchesSearch =
       !term ||
-      [record.title, record.description, record.category, record.contractor]
+      [
+        record.title,
+        record.description,
+        record.category,
+        record.contractor,
+        record.reference,
+        record.tenant_name,
+        record.property_alias,
+        record.unit_label,
+      ]
         .filter(Boolean)
         .join(" ")
         .toLowerCase()
         .includes(term)
-    return matchesCategory && matchesSearch
+    return matchesCategory && matchesStatus && matchesSearch
   })
 
   return (
@@ -119,6 +130,21 @@ export function OperationsView() {
               {option}
             </option>
           ))}
+        </select>
+        <select
+          value={status}
+          onChange={(event) => setStatus(event.target.value)}
+          className="h-11 rounded-full border bg-background px-3.5 text-sm"
+          aria-label="Filter by status"
+        >
+          <option value="all">All Statuses</option>
+          {["Open", "InProgress", "Resolved", "Closed", "Cancelled"].map(
+            (option) => (
+              <option key={option} value={option}>
+                {option === "InProgress" ? "In Progress" : option}
+              </option>
+            )
+          )}
         </select>
       </div>
 
@@ -200,6 +226,16 @@ function OperationCard({
             >
               {status}
             </Badge>
+            {record.reference ? (
+              <span className="font-mono font-medium text-foreground">
+                {record.reference}
+              </span>
+            ) : null}
+            {record.source === "whatsapp" ? (
+              <Badge variant="secondary" className="rounded-full">
+                WhatsApp
+              </Badge>
+            ) : null}
             {record.category ? <span>{record.category}</span> : null}
             <span>•</span>
             <span>
@@ -212,6 +248,11 @@ function OperationCard({
           </div>
           <p className="mt-2 font-heading text-lg font-semibold">
             {record.title}
+          </p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {[record.property_alias, record.unit_label, record.tenant_name]
+              .filter(Boolean)
+              .join(" · ") || "Portfolio"}
           </p>
           {attachment || record.description ? (
             <p className="mt-1 inline-flex items-center gap-1.5 text-sm text-muted-foreground">

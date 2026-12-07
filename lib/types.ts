@@ -37,6 +37,7 @@ export interface AuthUser {
   username: string
   email: string
   full_name: string
+  phone?: string | null
   role: RoleName
   active: boolean
   must_change_password: boolean
@@ -447,6 +448,9 @@ export type Reminder = {
 
 export type Maintenance = {
   maintenance_id: string
+  reference: string
+  source: string
+  whatsapp_phone: string | null
   property_id: string
   unit_id: string | null
   tenant_id: string | null
@@ -734,6 +738,8 @@ export type NotificationRecord = {
   staff_id: string | null
   staff_name: string | null
   recipient_email: string | null
+  recipient_phone: string | null
+  channel: string
   type: string
   subject: string | null
   status: string
