@@ -47,6 +47,10 @@ export interface AuthUser {
   is_locked: boolean
   created_at: string
   updated_at: string
+  // Absolute session bounds emitted by the server. Reloading cannot extend
+  // session_expires_at; the browser also tracks idle activity locally.
+  session_started_at?: string | null
+  session_expires_at?: string | null
   // The staff record linked to this account, if any. Staff users only see
   // their own leave and profile through it.
   staff_id: string | null
@@ -751,7 +755,7 @@ export type NotificationRecord = {
 
 export type WhatsAppConversation = {
   phone: string
-  contact_type: "staff" | "tenant" | "unknown"
+  contact_type: "staff" | "tenant" | "whatsapp" | "unknown"
   name: string
   subtitle: string
   staff_id: string | null

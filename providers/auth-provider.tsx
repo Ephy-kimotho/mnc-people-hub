@@ -12,6 +12,7 @@ import {
   type PropsWithChildren,
 } from "react"
 import { usePathname, useRouter } from "next/navigation"
+import { SessionTimeoutDialog } from "@/components/auth/session-timeout-dialog"
 import { WorkspaceLoader } from "@/components/workspace-loader"
 import * as authApi from "@/lib/api/auth"
 import {
@@ -20,6 +21,16 @@ import {
   subscribeAccessToken,
 } from "@/lib/auth-token"
 import { onUnauthorized, refreshAccessToken } from "@/lib/axios"
+import {
+  ABSOLUTE_WARNING_MS,
+  IDLE_WARNING_MS,
+  clearSessionStorage,
+  idleDeadline,
+  readLastActivity,
+  readSessionExpiry,
+  writeLastActivity,
+  writeSessionExpiry,
+} from "@/lib/session"
 import { allNavItems } from "@/components/dashboard/nav-items"
 import type { LoginValues } from "@/lib/schemas/auth"
 import type { AuthUser } from "@/lib/types"
@@ -111,7 +122,11 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const pathname = usePathname()
   const [user, setUser] = useState<AuthUser | null>(null)
   const [status, setStatus] = useState<AuthStatus>("loading")
+  const [warning, setWarning] = useState<"idle" | "absolute" | null>(null)
+  const [secondsLeft, setSecondsLeft] = useState(0)
   const bootstrapped = useRef(false)
+  const lastActivityWrite = useRef(0)
+  const expiring = useRef(false)
 
   // Mirrors the module-level token, so consumers re-render when the axios
   // interceptor refreshes it behind the scenes.
@@ -121,26 +136,68 @@ export function AuthProvider({ children }: PropsWithChildren) {
     getServerToken
   )
 
-  const startSession = useCallback((profile: AuthUser) => {
-    setUser(profile)
-    setStatus("authenticated")
-  }, [])
+  const startSession = useCallback(
+    (profile: AuthUser, preserveActivity = false) => {
+      setUser(profile)
+      setStatus("authenticated")
+      setWarning(null)
+      setSecondsLeft(0)
+      expiring.current = false
+      writeSessionExpiry(profile.session_expires_at)
+      if (!preserveActivity) writeLastActivity()
+    },
+    []
+  )
 
   const endSession = useCallback(() => {
     clearAccessToken()
+    clearSessionStorage()
     setUser(null)
     setStatus("unauthenticated")
+    setWarning(null)
+    setSecondsLeft(0)
   }, [])
 
-  // On load: trade the refresh cookie for an access token and load the profile
+  const forceLogout = useCallback(async () => {
+    try {
+      await authApi.logout()
+    } catch {
+      // Network failure should not keep a dead session alive
+    } finally {
+      endSession()
+      router.replace("/login")
+    }
+  }, [endSession, router])
+
+  // On load: refuse to revive a session whose absolute or idle deadline has
+  // already passed, then trade the refresh cookie for an access token.
   useEffect(() => {
     if (bootstrapped.current) return
     bootstrapped.current = true
 
     async function bootstrap() {
+      const now = Date.now()
+      const expiresAt = readSessionExpiry()
+      const lastActivity = readLastActivity()
+
+      if (
+        !expiresAt ||
+        !lastActivity ||
+        now >= expiresAt ||
+        now >= idleDeadline(lastActivity)
+      ) {
+        try {
+          await authApi.logout()
+        } catch {
+          // The cookie may already be gone
+        }
+        endSession()
+        return
+      }
+
       try {
         await refreshAccessToken()
-        startSession(await authApi.fetchMe())
+        startSession(await authApi.fetchMe(), true)
       } catch {
         endSession()
       }
@@ -151,6 +208,85 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
   // A refresh that fails mid-session (cookie expired or revoked) ends it
   useEffect(() => onUnauthorized(endSession), [endSession])
+
+  // Check the absolute session deadline and the browser-side idle deadline.
+  // The warning countdown updates every second while it is visible.
+  useEffect(() => {
+    if (status !== "authenticated" || !user) return
+
+    const tick = () => {
+      if (expiring.current) return
+      const now = Date.now()
+      const absolute =
+        (user.session_expires_at
+          ? new Date(user.session_expires_at).getTime()
+          : readSessionExpiry()) ?? null
+      if (!absolute) return
+
+      const lastActivity = readLastActivity() ?? now
+      const idle = idleDeadline(lastActivity)
+      const absoluteLeft = Math.max(0, Math.floor((absolute - now) / 1000))
+      const idleLeft = Math.max(0, Math.floor((idle - now) / 1000))
+
+      if (now >= absolute || now >= idle) {
+        expiring.current = true
+        setWarning(now >= absolute ? "absolute" : "idle")
+        setSecondsLeft(0)
+        void forceLogout()
+        return
+      }
+
+      if (absoluteLeft <= ABSOLUTE_WARNING_MS / 1000) {
+        setWarning("absolute")
+        setSecondsLeft(absoluteLeft)
+        return
+      }
+      if (idleLeft <= IDLE_WARNING_MS / 1000) {
+        setWarning("idle")
+        setSecondsLeft(idleLeft)
+        return
+      }
+      setWarning(null)
+    }
+
+    tick()
+    const timer = window.setInterval(tick, 1000)
+    return () => window.clearInterval(timer)
+  }, [status, user, forceLogout])
+
+  // User interaction resets the idle clock, but never the absolute session.
+  useEffect(() => {
+    if (status !== "authenticated") return
+
+    function markActivity() {
+      const now = Date.now()
+      if (now - lastActivityWrite.current < 5000) return
+      lastActivityWrite.current = now
+      writeLastActivity(now)
+      setWarning((current) => (current === "idle" ? null : current))
+    }
+
+    function onVisibilityChange() {
+      if (document.visibilityState === "visible") markActivity()
+    }
+
+    const events = ["pointerdown", "keydown", "touchstart", "scroll"]
+    events.forEach((event) =>
+      window.addEventListener(event, markActivity, { passive: true })
+    )
+    document.addEventListener("visibilitychange", onVisibilityChange)
+
+    return () => {
+      events.forEach((event) => window.removeEventListener(event, markActivity))
+      document.removeEventListener("visibilitychange", onVisibilityChange)
+    }
+  }, [status])
+
+  const staySignedIn = useCallback(() => {
+    writeLastActivity()
+    setWarning(null)
+    setSecondsLeft(0)
+  }, [])
 
   const redirectTo = getRedirect(status, user, pathname)
 
@@ -171,17 +307,13 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const refreshUser = useCallback(async () => {
     const profile = await authApi.fetchMe()
     setUser(profile)
+    writeSessionExpiry(profile.session_expires_at)
     return profile
   }, [])
 
   const logout = useCallback(async () => {
-    try {
-      await authApi.logout()
-    } finally {
-      endSession()
-      router.replace("/login")
-    }
-  }, [endSession, router])
+    await forceLogout()
+  }, [forceLogout])
 
   const value = useMemo<AuthContextValue>(
     () => ({
@@ -200,6 +332,14 @@ export function AuthProvider({ children }: PropsWithChildren) {
   return (
     <AuthContext.Provider value={value}>
       {status === "loading" || redirectTo ? <WorkspaceLoader /> : children}
+      {warning ? (
+        <SessionTimeoutDialog
+          mode={warning}
+          secondsLeft={secondsLeft}
+          onStay={staySignedIn}
+          onSignOut={() => void forceLogout()}
+        />
+      ) : null}
     </AuthContext.Provider>
   )
 }
