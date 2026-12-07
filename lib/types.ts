@@ -749,6 +749,38 @@ export type NotificationRecord = {
   created_at: string
 }
 
+export type WhatsAppConversation = {
+  phone: string
+  contact_type: "staff" | "tenant" | "unknown"
+  name: string
+  subtitle: string
+  staff_id: string | null
+  tenant_id: string | null
+  message_count: number
+  last_message: string | null
+  last_direction: "inbound" | "outbound" | null
+  last_message_at: string
+  last_inbound_at: string | null
+  window_open: boolean
+  ai_paused: boolean
+}
+
+export type WhatsAppMessage = {
+  id: number
+  staff_id: string | null
+  staff_phone: string
+  direction: "inbound" | "outbound"
+  message_text: string
+  whatsapp_message_id: string | null
+  created_at: string
+}
+
+export type WhatsAppTemplate = {
+  name: string
+  label: string
+  variables: number
+}
+
 export type NotificationStats = {
   total: number
   sent: number

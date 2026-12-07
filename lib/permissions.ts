@@ -12,6 +12,7 @@ const restrictedPages: { href: string; roles: RoleName[] }[] = [
   { href: "/settings", roles: ["admin"] },
   { href: "/audit", roles: ["admin"] },
   { href: "/notifications", roles: ["admin", "manager"] },
+  { href: "/whatsapp", roles: ["admin", "manager"] },
 ]
 
 export function canAccessPage(user: Viewer, pathname: string) {
