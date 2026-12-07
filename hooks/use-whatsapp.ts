@@ -2,7 +2,6 @@ import { useQuery } from "@tanstack/react-query"
 
 import {
   fetchWhatsAppConversations,
-  fetchWhatsAppTemplates,
   fetchWhatsAppThread,
   whatsappKeys,
 } from "@/lib/api/whatsapp"
@@ -21,13 +20,5 @@ export function useWhatsAppThread(phone?: string) {
     queryFn: () => fetchWhatsAppThread(phone!),
     enabled: Boolean(phone),
     refetchInterval: 5000,
-  })
-}
-
-export function useWhatsAppTemplates() {
-  return useQuery({
-    queryKey: whatsappKeys.templates,
-    queryFn: fetchWhatsAppTemplates,
-    staleTime: Infinity,
   })
 }

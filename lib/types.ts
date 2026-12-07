@@ -779,12 +779,6 @@ export type WhatsAppMessage = {
   created_at: string
 }
 
-export type WhatsAppTemplate = {
-  name: string
-  label: string
-  variables: number
-}
-
 export type NotificationStats = {
   total: number
   sent: number

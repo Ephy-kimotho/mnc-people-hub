@@ -2,14 +2,12 @@ import { axiosInstance } from "@/lib/axios"
 import type {
   WhatsAppConversation,
   WhatsAppMessage,
-  WhatsAppTemplate,
 } from "@/lib/types"
 
 export const whatsappKeys = {
   all: ["whatsapp"] as const,
   conversations: ["whatsapp", "conversations"] as const,
   thread: (phone: string) => ["whatsapp", "thread", phone] as const,
-  templates: ["whatsapp", "templates"] as const,
 }
 
 export async function fetchWhatsAppConversations() {
@@ -44,13 +42,6 @@ export async function setWhatsAppAiPaused(phone: string, paused: boolean) {
     ai_paused: boolean
   }>(
     `/whatsapp/conversations/${encodeURIComponent(phone)}/${action}`
-  )
-  return response.data
-}
-
-export async function fetchWhatsAppTemplates() {
-  const response = await axiosInstance.get<WhatsAppTemplate[]>(
-    "/whatsapp/templates"
   )
   return response.data
 }

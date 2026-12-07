@@ -6,7 +6,6 @@ import {
   AlertTriangleIcon,
   BotIcon,
   BotOffIcon,
-  FileTextIcon,
   Loader2Icon,
   MessageCircleIcon,
   RefreshCwIcon,
@@ -20,18 +19,10 @@ import { PageHeader } from "@/components/dashboard/page-header"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
 import {
   useWhatsAppConversations,
-  useWhatsAppTemplates,
   useWhatsAppThread,
 } from "@/hooks/use-whatsapp"
 import { getErrorMessage } from "@/lib/api/errors"
@@ -49,7 +40,6 @@ export function WhatsAppInbox() {
   const [selectedPhone, setSelectedPhone] = useState<string>()
   const [search, setSearch] = useState("")
   const [draft, setDraft] = useState("")
-  const [templatesOpen, setTemplatesOpen] = useState(false)
 
   const selected = (conversations.data ?? []).find(
     (conversation) => conversation.phone === selectedPhone
@@ -231,15 +221,6 @@ export function WhatsAppInbox() {
                   )}
                   {selected.ai_paused ? "Resume AI" : "Take over"}
                 </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="rounded-full"
-                  onClick={() => setTemplatesOpen(true)}
-                >
-                  <FileTextIcon />
-                  Templates
-                </Button>
               </div>
 
               <div className="flex-1 space-y-3 overflow-y-auto bg-muted/20 px-5 py-5">
@@ -277,8 +258,8 @@ export function WhatsAppInbox() {
                 {!selected.window_open ? (
                   <div className="mb-3 flex items-start gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-800 dark:text-amber-200">
                     <AlertTriangleIcon className="mt-0.5 size-4 shrink-0" />
-                    The 24-hour window is closed. Only an approved template can
-                    be sent to this number.
+                    The 24-hour window is closed. Wait for the person to
+                    message again before replying.
                   </div>
                 ) : null}
                 <div className="flex items-end gap-2">
@@ -296,7 +277,7 @@ export function WhatsAppInbox() {
                     placeholder={
                       selected.window_open
                         ? "Type a reply… (Enter to send, Shift+Enter for a new line)"
-                        : "Window closed — use an approved template"
+                        : "Window closed — wait for a new message"
                     }
                     className="min-h-11 flex-1 resize-none rounded-xl border bg-background px-3.5 py-2.5 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50"
                   />
@@ -320,11 +301,6 @@ export function WhatsAppInbox() {
           )}
         </Card>
       </div>
-
-      <TemplatesDialog
-        open={templatesOpen}
-        onOpenChange={setTemplatesOpen}
-      />
     </div>
   )
 }
@@ -407,79 +383,5 @@ function MessageBubble({ message }: { message: WhatsAppMessage }) {
         </p>
       </div>
     </div>
-  )
-}
-
-function TemplatesDialog({
-  open,
-  onOpenChange,
-}: {
-  open: boolean
-  onOpenChange: (open: boolean) => void
-}) {
-  const templates = useWhatsAppTemplates()
-
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="gap-0 rounded-2xl p-0 sm:max-w-md">
-        <DialogHeader className="gap-1 border-b px-6 py-5">
-          <DialogTitle className="text-lg font-semibold">
-            WhatsApp templates
-          </DialogTitle>
-          <DialogDescription>
-            Approved once in Meta Business Manager, then reused for proactive
-            messages outside the 24-hour window.
-          </DialogDescription>
-        </DialogHeader>
-        <div className="max-h-[60vh] overflow-y-auto px-6 py-5">
-          {templates.isPending ? (
-            <div className="space-y-2">
-              {Array.from({ length: 4 }, (_, index) => (
-                <Skeleton key={index} className="h-12 rounded-xl" />
-              ))}
-            </div>
-          ) : templates.isError ? (
-            <p className="text-sm text-muted-foreground">
-              {getErrorMessage(
-                templates.error,
-                "Couldn't load the template names."
-              )}
-            </p>
-          ) : (
-            <ul className="divide-y">
-              {(templates.data ?? []).map((template) => (
-                <li
-                  key={template.name}
-                  className="flex items-center justify-between gap-3 py-3"
-                >
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-medium">
-                      {template.label}
-                    </p>
-                    <p className="truncate font-mono text-xs text-muted-foreground">
-                      {template.name}
-                    </p>
-                  </div>
-                  <Badge variant="outline" className="shrink-0 rounded-full">
-                    {template.variables} variables
-                  </Badge>
-                </li>
-              ))}
-            </ul>
-          )}
-          <div className="mt-4 rounded-xl border bg-muted/50 p-3 text-xs text-muted-foreground">
-            Template approval, language and variable mapping are managed in the
-            Meta WhatsApp Manager. Opt-in is captured when the person messages
-            the business number first, or when a staff/tenant phone is added by
-            an administrator.
-          </div>
-        </div>
-        <div className="flex justify-end border-t px-6 py-4">
-          <Button className="h-10 rounded-xl px-5" onClick={() => onOpenChange(false)}>
-            Close
-          </Button>
-        </div>
-      </DialogContent>
-    </Dialog>
   )
 }
