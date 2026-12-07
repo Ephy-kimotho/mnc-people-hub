@@ -117,7 +117,9 @@ export function NotificationsView() {
                   >
                     {item.status}
                   </Badge>
-                  {item.status === "failed" || item.status === "pending" ? (
+                  {(item.status === "failed" ||
+                    item.status === "pending") &&
+                  item.channel !== "whatsapp" ? (
                     <Button
                       variant="outline"
                       size="sm"
