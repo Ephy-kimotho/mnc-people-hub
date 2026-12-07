@@ -60,7 +60,7 @@ export const propertyNavItems: NavItem[] = [
     icon: AlertTriangleIcon,
   },
   { title: "Reminders", href: "/property/reminders", icon: BellIcon },
-  { title: "Operations", href: "/property/operations", icon: WrenchIcon },
+  { title: "Maintenance", href: "/property/operations", icon: WrenchIcon },
   { title: "Banking", href: "/property/banking", icon: LandmarkIcon },
 ]
 

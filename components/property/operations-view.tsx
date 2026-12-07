@@ -104,9 +104,9 @@ export function OperationsView() {
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Maintenance desk"
-        title="Operations"
-        description="Maintenance, repairs, and complaints log."
+        eyebrow="Property desk"
+        title="Maintenance"
+        description="Tenant reports from WhatsApp, repairs, and complaints."
         action={
           canManage && (
             <Button
