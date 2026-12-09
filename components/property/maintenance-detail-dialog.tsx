@@ -1,8 +1,11 @@
 "use client"
 
-import { PaperclipIcon } from "lucide-react"
+import { PaperclipIcon, PencilIcon } from "lucide-react"
+import { useState } from "react"
 
+import { MaintenanceEditDialog } from "@/components/property/maintenance-edit-dialog"
 import { Badge } from "@/components/ui/badge"
+import { Button } from "@/components/ui/button"
 import {
   Dialog,
   DialogContent,
@@ -16,23 +19,30 @@ export function MaintenanceDetailDialog({
   open,
   onOpenChange,
   record,
+  canManage = false,
+  onUpdated,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   record?: Maintenance
+  canManage?: boolean
+  onUpdated?: (record: Maintenance) => void
 }) {
+  const [editOpen, setEditOpen] = useState(false)
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg gap-0 p-0">
-        <DialogHeader className="gap-1 border-b px-6 py-5">
-          <DialogTitle className="text-lg font-semibold">
-            {record?.title ?? "Record"}
-          </DialogTitle>
-          <DialogDescription>
-            {record?.kind ? record.kind : "Maintenance"} record
-            {record?.category ? ` · ${record.category}` : ""}
-          </DialogDescription>
-        </DialogHeader>
+    <>
+      <Dialog open={open} onOpenChange={onOpenChange}>
+        <DialogContent className="max-w-lg gap-0 p-0">
+          <DialogHeader className="gap-1 border-b px-6 py-5">
+            <DialogTitle className="text-lg font-semibold">
+              {record?.title ?? "Record"}
+            </DialogTitle>
+            <DialogDescription>
+              {record?.kind ? record.kind : "Maintenance"} record
+              {record?.category ? ` · ${record.category}` : ""}
+            </DialogDescription>
+          </DialogHeader>
         {record ? (
           <div className="grid gap-4 px-6 py-5">
             <div className="flex flex-wrap gap-2">
@@ -109,8 +119,37 @@ export function MaintenanceDetailDialog({
             ) : null}
           </div>
         ) : null}
-      </DialogContent>
-    </Dialog>
+          <div className="flex justify-end gap-2 border-t px-6 py-4">
+            <Button
+              variant="outline"
+              className="h-10 rounded-xl px-5"
+              onClick={() => onOpenChange(false)}
+            >
+              Close
+            </Button>
+            {canManage && record ? (
+              <Button
+                className="h-10 rounded-xl px-5"
+                onClick={() => setEditOpen(true)}
+              >
+                <PencilIcon />
+                Edit
+              </Button>
+            ) : null}
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {record && editOpen ? (
+        <MaintenanceEditDialog
+          key={`${record.maintenance_id}-${record.updated_at}`}
+          record={record}
+          open={editOpen}
+          onOpenChange={setEditOpen}
+          onSaved={onUpdated}
+        />
+      ) : null}
+    </>
   )
 }
 

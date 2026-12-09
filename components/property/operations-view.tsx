@@ -208,6 +208,8 @@ export function OperationsView() {
         open={Boolean(viewing)}
         onOpenChange={(next) => !next && setViewing(undefined)}
         record={viewing}
+        canManage={canManage}
+        onUpdated={setViewing}
       />
     </div>
   )

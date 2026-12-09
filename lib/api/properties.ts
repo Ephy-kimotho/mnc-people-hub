@@ -641,7 +641,10 @@ export async function createMaintenance(values: MaintenanceInput) {
 
 export async function updateMaintenance(
   maintenanceId: string,
-  values: Partial<MaintenanceInput> & { status?: string }
+  values: Partial<MaintenanceInput> & {
+    status?: string
+    resolution_notes?: string
+  }
 ) {
   const response = await axiosInstance.patch<Maintenance>(
     `/property/maintenance/${maintenanceId}`,
