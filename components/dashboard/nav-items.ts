@@ -41,7 +41,6 @@ export const navItems: NavItem[] = [
   { title: "Leave Policies", href: "/leave-policies", icon: FileTextIcon },
   { title: "Submit Leave", href: "/submit-leave", icon: CirclePlusIcon },
   { title: "Announcements", href: "/announcements", icon: MegaphoneIcon },
-  { title: "WhatsApp", href: "/whatsapp", icon: MessageCircleIcon },
   { title: "Users", href: "/users", icon: UserPlus },
   { title: "Notifications", href: "/notifications", icon: BellIcon },
   { title: "Settings", href: "/settings", icon: SettingsIcon },
@@ -63,13 +62,17 @@ export const propertyNavItems: NavItem[] = [
   },
   { title: "Reminders", href: "/property/reminders", icon: BellIcon },
   { title: "Maintenance", href: "/property/operations", icon: WrenchIcon },
+  { title: "WhatsApp", href: "/whatsapp", icon: MessageCircleIcon },
   { title: "Banking", href: "/property/banking", icon: LandmarkIcon },
 ]
 
 export const allNavItems = [...navItems, ...propertyNavItems]
 
 export function sectionForPath(pathname: string): NavSection {
-  return pathname === "/property" || pathname.startsWith("/property/")
+  return pathname === "/property" ||
+    pathname.startsWith("/property/") ||
+    pathname === "/whatsapp" ||
+    pathname.startsWith("/whatsapp/")
     ? "property"
     : "people"
 }
