@@ -9,6 +9,7 @@ import {
   PhoneIcon,
   Trash2Icon,
   UserCheckIcon,
+  UserCogIcon,
   UserXIcon,
 } from "lucide-react"
 import { useState } from "react"
@@ -32,11 +33,13 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { FieldError, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { useRoles } from "@/hooks/use-roles"
 import { getErrorMessage } from "@/lib/api/errors"
 import {
   changeUserAccess,
   resetUserPassword,
   updateUserPhone,
+  updateUserRole,
   usersKeys,
   type UserAccessAction,
 } from "@/lib/api/users"
@@ -70,6 +73,10 @@ export function UserRowActions({
   const [phoneOpen, setPhoneOpen] = useState(false)
   const [phone, setPhone] = useState(user.phone ?? "")
   const [phoneError, setPhoneError] = useState<string | null>(null)
+  const [roleOpen, setRoleOpen] = useState(false)
+  const [role, setRole] = useState<string>(user.role)
+  const [roleError, setRoleError] = useState<string | null>(null)
+  const roles = useRoles()
 
   const mutation = useMutation({
     mutationFn: (action: DirectAction) =>
@@ -94,6 +101,17 @@ export function UserRowActions({
     },
     onError: (err) =>
       setError(getErrorMessage(err, "Couldn't reset the password.")),
+  })
+
+  const saveRole = useMutation({
+    mutationFn: () => updateUserRole(user.user_id, role),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: usersKeys.all })
+      toast.success(`${name}'s role updated`)
+      setRoleOpen(false)
+    },
+    onError: (err) =>
+      setRoleError(getErrorMessage(err, "Couldn't update the role.")),
   })
 
   const savePhone = useMutation({
@@ -138,6 +156,10 @@ export function UserRowActions({
           <DropdownMenuItem onSelect={() => setPhoneOpen(true)}>
             <PhoneIcon />
             WhatsApp phone
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => setRoleOpen(true)}>
+            <UserCogIcon />
+            Change role
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           {user.active ? (
@@ -213,6 +235,67 @@ export function UserRowActions({
               >
                 {reset.isPending && <Loader2Icon className="animate-spin" />}
                 Reset password
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={roleOpen} onOpenChange={setRoleOpen}>
+        <DialogContent className="gap-0 p-0">
+          <DialogHeader className="gap-1 border-b px-6 py-5">
+            <DialogTitle className="text-lg font-semibold">
+              Change {name}&apos;s role
+            </DialogTitle>
+            <DialogDescription>
+              Permissions are controlled by the role on the Roles page.
+            </DialogDescription>
+          </DialogHeader>
+          <form
+            onSubmit={(event) => {
+              event.preventDefault()
+              setRoleError(null)
+              saveRole.mutate()
+            }}
+          >
+            <fieldset
+              disabled={saveRole.isPending}
+              className="grid gap-2 px-6 py-5"
+            >
+              <FieldLabel htmlFor={`role-${user.user_id}`}>Role</FieldLabel>
+              <select
+                id={`role-${user.user_id}`}
+                value={role}
+                onChange={(event) => setRole(event.target.value)}
+                className="h-11 rounded-xl border bg-background px-3.5 text-sm"
+              >
+                {(roles.data ?? []).map((option) => (
+                  <option key={option.name} value={option.name}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+              <FieldError>{roleError}</FieldError>
+            </fieldset>
+            <DialogFooter className="border-t px-6 py-4">
+              <Button
+                type="button"
+                variant="outline"
+                className="h-10 rounded-xl px-5"
+                onClick={() => setRoleOpen(false)}
+                disabled={saveRole.isPending}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                className="h-10 rounded-xl px-5"
+                disabled={saveRole.isPending}
+              >
+                {saveRole.isPending && (
+                  <Loader2Icon className="animate-spin" />
+                )}
+                Save role
               </Button>
             </DialogFooter>
           </form>

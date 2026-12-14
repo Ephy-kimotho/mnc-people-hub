@@ -39,6 +39,13 @@ export async function createUser(values: CreateUserValues) {
   return response.data
 }
 
+export async function updateUserRole(userId: string, role: string) {
+  const response = await axiosInstance.patch<User>(`/auth/users/${userId}`, {
+    role,
+  })
+  return response.data
+}
+
 export async function updateUserPhone(userId: string, phone: string) {
   const response = await axiosInstance.patch<User>(`/auth/users/${userId}`, {
     phone: phone.trim() || null,
