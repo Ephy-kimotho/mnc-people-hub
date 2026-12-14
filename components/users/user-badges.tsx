@@ -29,5 +29,9 @@ const roleTones: Record<RoleName, string> = {
 }
 
 export function UserRoleBadge({ role }: { role: RoleName }) {
-  return <Badge className={cn("capitalize", roleTones[role])}>{role}</Badge>
+  return (
+    <Badge className={cn("capitalize", roleTones[role])}>
+      {role.replaceAll("_", " ")}
+    </Badge>
+  )
 }
