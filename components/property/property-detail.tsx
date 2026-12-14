@@ -73,7 +73,7 @@ import {
   updateProperty,
 } from "@/lib/api/properties"
 import { formatCurrency, formatDate } from "@/lib/format"
-import { canManageProperty } from "@/lib/permissions"
+import { canManageProperty, hasPermission } from "@/lib/permissions"
 import type { Lease, Maintenance, Property, PropertyUnit, RentCollection } from "@/lib/types"
 import { useAuth } from "@/providers/auth-provider"
 
@@ -101,7 +101,7 @@ export function PropertyDetail({ propertyId }: { propertyId: string }) {
   const router = useRouter()
   const { user } = useAuth()
   const canManage = canManageProperty(user)
-  const isAdmin = user?.role === "admin"
+  const isAdmin = hasPermission(user, "property:delete")
   const property = useProperty(propertyId)
   const units = useUnits(propertyId)
   const leases = useLeases({ property_id: propertyId })

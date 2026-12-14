@@ -25,6 +25,7 @@ const roleTones: Record<RoleName, string> = {
   admin: "bg-brand-soft text-brand-ink",
   manager: "bg-primary/10 text-primary",
   staff: "bg-muted text-muted-foreground",
+  data_steward: "bg-amber-100 text-amber-900 dark:bg-amber-950/50 dark:text-amber-200",
 }
 
 export function UserRoleBadge({ role }: { role: RoleName }) {

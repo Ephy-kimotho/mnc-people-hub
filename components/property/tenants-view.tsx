@@ -28,7 +28,7 @@ import { DeleteTenantDialog } from "@/components/property/delete-tenant-dialog"
 import { TenantDialog } from "@/components/property/tenant-dialog"
 import { useTenants } from "@/hooks/use-properties"
 import { getErrorMessage } from "@/lib/api/errors"
-import { canManageProperty } from "@/lib/permissions"
+import { canManageProperty, hasPermission } from "@/lib/permissions"
 import type { Tenant } from "@/lib/types"
 import { useAuth } from "@/providers/auth-provider"
 
@@ -57,7 +57,7 @@ const UNASSIGNED = "No active lease"
 export function TenantsView() {
   const { user } = useAuth()
   const canManage = canManageProperty(user)
-  const isAdmin = user?.role === "admin"
+  const isAdmin = hasPermission(user, "tenant:delete")
   const query = useTenants()
   const [search, setSearch] = useState("")
   const [propertyFilter, setPropertyFilter] = useState("all")

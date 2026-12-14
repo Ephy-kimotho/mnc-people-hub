@@ -22,8 +22,10 @@ import { getErrorMessage } from "@/lib/api/errors"
 import {
   createPropertyPayment,
   propertyKeys,
+  updatePropertyPayment,
 } from "@/lib/api/properties"
 import { formatISODate } from "@/lib/format"
+import type { PropertyPayment } from "@/lib/types"
 
 const inputClass = "h-11 rounded-xl px-3.5"
 const labelClass =
@@ -37,29 +39,41 @@ export function PropertyPaymentDialog({
   propertyId,
   propertyAlias,
   defaultType = "Land Rent",
+  payment,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   propertyId: string
   propertyAlias: string
   defaultType?: string
+  payment?: PropertyPayment
 }) {
   const queryClient = useQueryClient()
-  const [paymentType, setPaymentType] = useState(defaultType)
-  const [amount, setAmount] = useState("")
-  const [paidOn, setPaidOn] = useState(formatISODate(new Date()))
-  const [reference, setReference] = useState("")
-  const [notes, setNotes] = useState("")
+  const [paymentType, setPaymentType] = useState(
+    payment?.payment_type ?? defaultType
+  )
+  const [amount, setAmount] = useState(
+    payment ? String(payment.amount_kes) : ""
+  )
+  const [paidOn, setPaidOn] = useState(
+    payment?.paid_on ?? formatISODate(new Date())
+  )
+  const [reference, setReference] = useState(payment?.reference ?? "")
+  const [notes, setNotes] = useState(payment?.notes ?? "")
 
   const mutation = useMutation({
-    mutationFn: () =>
-      createPropertyPayment(propertyId, {
+    mutationFn: () => {
+      const values = {
         payment_type: paymentType,
         amount_kes: Number(amount),
         paid_on: paidOn || undefined,
         reference: reference || undefined,
         notes: notes || undefined,
-      }),
+      }
+      return payment
+        ? updatePropertyPayment(payment.payment_id, values)
+        : createPropertyPayment(propertyId, values)
+    },
     onSuccess: () => {
       void queryClient.invalidateQueries({
         queryKey: propertyKeys.payments(propertyId),
@@ -81,7 +95,7 @@ export function PropertyPaymentDialog({
       <DialogContent className="gap-0 overflow-x-hidden p-0">
         <DialogHeader className="gap-1 border-b px-6 py-5">
           <DialogTitle className="text-lg font-semibold">
-            Log compliance payment
+            {payment ? "Edit compliance payment" : "Log compliance payment"}
           </DialogTitle>
           <DialogDescription>
             {propertyAlias} · Land rent, county rates or other statutory payment

@@ -28,6 +28,7 @@ import { TenantDialog } from "@/components/property/tenant-dialog"
 import { TenantDocumentDialog } from "@/components/property/tenant-document-dialog"
 import { TenantVehicleDialog } from "@/components/property/tenant-vehicle-dialog"
 import { TenantUtilitiesTab } from "@/components/property/tenant-utilities-tab"
+import { DepositLedger } from "@/components/property/deposit-ledger"
 import {
   useTenant,
   useTenantDocuments,
@@ -575,6 +576,7 @@ export function TenantDetail({ tenantId }: { tenantId: string }) {
 
           <TabsContent value="lease" className="p-5">
             {tenant.lease_id ? (
+              <div className="space-y-4">
               <Card className="gap-0 rounded-2xl p-0">
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b px-6 py-4">
                   <div>
@@ -630,6 +632,8 @@ export function TenantDetail({ tenantId }: { tenantId: string }) {
                   />
                 </dl>
               </Card>
+              <DepositLedger leaseId={tenant.lease_id} />
+              </div>
             ) : (
               <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed py-12 text-center text-sm text-muted-foreground">
                 <CalendarDaysIcon className="size-5 text-emerald-800" />

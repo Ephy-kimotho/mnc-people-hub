@@ -13,6 +13,7 @@ import {
   MapPinIcon,
   MegaphoneIcon,
   MessageCircleIcon,
+  ReceiptTextIcon,
   ScrollTextIcon,
   SettingsIcon,
   UserIcon,
@@ -42,6 +43,7 @@ export const navItems: NavItem[] = [
   { title: "Submit Leave", href: "/submit-leave", icon: CirclePlusIcon },
   { title: "Announcements", href: "/announcements", icon: MegaphoneIcon },
   { title: "Users", href: "/users", icon: UserPlus },
+  { title: "Roles", href: "/roles", icon: ShieldCheckIcon },
   { title: "Notifications", href: "/notifications", icon: BellIcon },
   { title: "Settings", href: "/settings", icon: SettingsIcon },
   { title: "Audit Log", href: "/audit", icon: ScrollTextIcon },
@@ -55,6 +57,7 @@ export const propertyNavItems: NavItem[] = [
   { title: "Properties", href: "/property/properties", icon: Building2Icon },
   { title: "Tenants", href: "/property/tenants", icon: UsersIcon },
   { title: "Leases", href: "/property/leases", icon: FileTextIcon },
+  { title: "Invoices", href: "/property/invoices", icon: ReceiptTextIcon },
   {
     title: "Needs Attention",
     href: "/property/needs-attention",

@@ -1,7 +1,7 @@
 "use client"
 
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { Loader2Icon, PlusIcon, ReceiptTextIcon, Trash2Icon } from "lucide-react"
+import { Loader2Icon, PencilIcon, PlusIcon, ReceiptTextIcon, Trash2Icon } from "lucide-react"
 import { useState } from "react"
 import toast from "react-hot-toast"
 
@@ -67,6 +67,7 @@ export function PropertyComplianceCard({
   const queryClient = useQueryClient()
   const payments = usePropertyPayments(property.property_id)
   const [dialog, setDialog] = useState<string | null>(null)
+  const [editing, setEditing] = useState<PropertyPayment>()
   const [toDelete, setToDelete] = useState<PropertyPayment>()
 
   const remove = useMutation({
@@ -110,7 +111,10 @@ export function PropertyComplianceCard({
             variant="outline"
             size="sm"
             className="h-8 rounded-full px-3"
-            onClick={() => setDialog("payment")}
+            onClick={() => {
+              setEditing(undefined)
+              setDialog("payment")
+            }}
           >
             <PlusIcon />
             Log payment
@@ -194,20 +198,31 @@ export function PropertyComplianceCard({
                     {formatCurrency(Number(payment.amount_kes))}
                   </span>
                   {canManage ? (
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="size-8 rounded-full text-muted-foreground hover:text-destructive"
-                      aria-label={`Delete ${payment.payment_type} payment`}
-                      onClick={() => setToDelete(payment)}
-                    >
-                      {remove.isPending &&
-                      remove.variables === payment.payment_id ? (
-                        <Loader2Icon className="animate-spin" />
-                      ) : (
-                        <Trash2Icon />
-                      )}
-                    </Button>
+                    <>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="size-8 rounded-full text-muted-foreground"
+                        aria-label={`Edit ${payment.payment_type} payment`}
+                        onClick={() => setEditing(payment)}
+                      >
+                        <PencilIcon />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="size-8 rounded-full text-muted-foreground hover:text-destructive"
+                        aria-label={`Delete ${payment.payment_type} payment`}
+                        onClick={() => setToDelete(payment)}
+                      >
+                        {remove.isPending &&
+                        remove.variables === payment.payment_id ? (
+                          <Loader2Icon className="animate-spin" />
+                        ) : (
+                          <Trash2Icon />
+                        )}
+                      </Button>
+                    </>
                   ) : null}
                 </div>
               </li>
@@ -231,10 +246,17 @@ export function PropertyComplianceCard({
       ) : null}
 
       <PropertyPaymentDialog
-        open={dialog === "payment"}
-        onOpenChange={(open) => setDialog(open ? "payment" : null)}
+        key={editing?.payment_id ?? "new"}
+        open={dialog === "payment" || Boolean(editing)}
+        onOpenChange={(open) => {
+          if (!open) {
+            setDialog(null)
+            setEditing(undefined)
+          }
+        }}
         propertyId={property.property_id}
         propertyAlias={property.alias}
+        payment={editing}
       />
 
       <AlertDialog

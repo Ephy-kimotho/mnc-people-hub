@@ -1,6 +1,6 @@
 import { axiosInstance } from "@/lib/axios"
 import type { CreateUserValues } from "@/lib/schemas/user"
-import type { Role, User, UserFilters, UserStats } from "@/lib/types"
+import type { Permission, Role, User, UserFilters, UserStats } from "@/lib/types"
 
 // Every users query shares this prefix, so one invalidation refreshes them all
 export const usersKeys = {
@@ -11,6 +11,7 @@ export const usersKeys = {
 
 // Kept outside `users` so creating or deleting a user doesn't refetch roles
 export const rolesKey = ["roles"] as const
+export const permissionsKey = ["permissions"] as const
 
 // Axios drops undefined params, so unset filters are left off the URL
 export async function fetchUsers(filters: UserFilters) {
@@ -47,6 +48,28 @@ export async function updateUserPhone(userId: string, phone: string) {
 
 export async function fetchRoles() {
   const response = await axiosInstance.get<Role[]>("/auth/roles")
+  return response.data
+}
+
+export async function fetchPermissions() {
+  const response = await axiosInstance.get<Permission[]>(
+    "/auth/rbac/permissions"
+  )
+  return response.data
+}
+
+export async function fetchRolePermissions(roleName: string) {
+  const response = await axiosInstance.get<{ role: string; permissions: string[] }>(
+    `/auth/rbac/roles/${encodeURIComponent(roleName)}/permissions`
+  )
+  return response.data.permissions
+}
+
+export async function setRolePermissions(roleName: string, permissions: string[]) {
+  const response = await axiosInstance.put<{ role: string; permissions: string[] }>(
+    `/auth/rbac/roles/${encodeURIComponent(roleName)}/permissions`,
+    { permissions }
+  )
   return response.data
 }
 

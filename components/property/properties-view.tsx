@@ -28,7 +28,7 @@ import { PropertyDialog } from "@/components/property/property-dialog"
 import { useProperties } from "@/hooks/use-properties"
 import { getErrorMessage } from "@/lib/api/errors"
 import { formatCurrency } from "@/lib/format"
-import { canManageProperty } from "@/lib/permissions"
+import { canManageProperty, hasPermission } from "@/lib/permissions"
 import type { Property } from "@/lib/types"
 import { useAuth } from "@/providers/auth-provider"
 
@@ -74,7 +74,7 @@ const statusBar: Record<string, string> = {
 export function PropertiesView() {
   const { user } = useAuth()
   const canManage = canManageProperty(user)
-  const isAdmin = user?.role === "admin"
+  const isAdmin = hasPermission(user, "property:delete")
   const query = useProperties()
   const [search, setSearch] = useState("")
   const [status, setStatus] = useState<(typeof statusFilters)[number]>("all")

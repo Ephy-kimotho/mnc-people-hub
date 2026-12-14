@@ -28,6 +28,8 @@ import type {
   Reminder,
   RentCollection,
   UtilityCharge,
+  DepositTransaction,
+  Invoice,
   Tenant,
   TenantDocument,
   TenantVehicle,
@@ -65,6 +67,10 @@ export const propertyKeys = {
     ["property", "rent-payments", leaseId, period] as const,
   utilityCharges: (leaseId: string) =>
     ["property", "utility-charges", leaseId] as const,
+  depositTransactions: (leaseId: string) =>
+    ["property", "deposit-transactions", leaseId] as const,
+  invoices: (filters: Record<string, string | undefined>) =>
+    ["property", "invoices", filters] as const,
   depositTopups: () => ["property", "deposit-topups"] as const,
   needsAttention: () => ["property", "needs-attention"] as const,
   reminders: (filters: { property_id?: string; completed?: boolean }) =>
@@ -320,6 +326,23 @@ export async function createPropertyPayment(
 ) {
   const response = await axiosInstance.post<PropertyPayment>(
     `/property/properties/${propertyId}/payments`,
+    clean(values)
+  )
+  return response.data
+}
+
+export async function updatePropertyPayment(
+  paymentId: string,
+  values: Partial<{
+    payment_type: string
+    amount_kes: number
+    paid_on: string
+    reference: string
+    notes: string
+  }>
+) {
+  const response = await axiosInstance.patch<PropertyPayment>(
+    `/property/property-payments/${paymentId}`,
     clean(values)
   )
   return response.data
@@ -761,6 +784,107 @@ export async function updateUtilityCharge(
 
 export async function deleteUtilityCharge(chargeId: string) {
   await axiosInstance.delete(`/property/utility-charges/${chargeId}`)
+}
+
+export async function fetchDepositTransactions(leaseId: string) {
+  const response = await axiosInstance.get<DepositTransaction[]>(
+    `/property/leases/${leaseId}/deposit-transactions`
+  )
+  return response.data
+}
+
+export async function createDepositTransaction(
+  leaseId: string,
+  values: {
+    transaction_type: string
+    amount_kes: number
+    amount_usd: number
+    transaction_date?: string
+    reference?: string
+    notes?: string
+  }
+) {
+  const response = await axiosInstance.post<DepositTransaction>(
+    `/property/leases/${leaseId}/deposit-transactions`,
+    clean(values)
+  )
+  return response.data
+}
+
+export async function voidDepositTransaction(
+  transactionId: string,
+  reason: string
+) {
+  const response = await axiosInstance.post<DepositTransaction>(
+    `/property/deposit-transactions/${transactionId}/void`,
+    { reason }
+  )
+  return response.data
+}
+
+export async function fetchInvoices(filters: Record<string, string | undefined> = {}) {
+  const response = await axiosInstance.get<Invoice[]>("/property/invoices", {
+    params: clean(filters),
+  })
+  return response.data
+}
+
+export async function createInvoice(values: {
+  lease_id: string
+  period_key?: string
+  issue_date?: string
+  due_date?: string
+  amount_kes?: number
+  description?: string
+  notes?: string
+}) {
+  const response = await axiosInstance.post<Invoice>(
+    "/property/invoices",
+    clean(values)
+  )
+  return response.data
+}
+
+export async function updateInvoice(
+  invoiceId: string,
+  values: Partial<{
+    period_key: string
+    issue_date: string
+    due_date: string
+    amount_kes: number
+    description: string
+    status: string
+    notes: string
+  }>
+) {
+  const response = await axiosInstance.patch<Invoice>(
+    `/property/invoices/${invoiceId}`,
+    clean(values)
+  )
+  return response.data
+}
+
+export async function voidInvoice(invoiceId: string) {
+  const response = await axiosInstance.post<Invoice>(
+    `/property/invoices/${invoiceId}/void`
+  )
+  return response.data
+}
+
+export async function fetchInvoicePdf(invoiceId: string) {
+  const response = await axiosInstance.get<Blob>(
+    `/property/invoices/${invoiceId}/pdf`,
+    { responseType: "blob" }
+  )
+  return response.data
+}
+
+export async function fetchRentReceiptPdf(paymentId: string) {
+  const response = await axiosInstance.get<Blob>(
+    `/property/rent-receipts/${paymentId}/pdf`,
+    { responseType: "blob" }
+  )
+  return response.data
 }
 
 export async function resolveMaintenance(maintenanceId: string) {

@@ -23,13 +23,19 @@ export type StaffLocation = {
   staff_count: number
 }
 
-export type RoleName = "admin" | "manager" | "staff"
+export type RoleName = "admin" | "manager" | "staff" | "data_steward"
 
 export type Role = {
   name: RoleName
   label: string
   description: string
   created_at: string
+}
+
+export type Permission = {
+  slug: string
+  module: string
+  description: string | null
 }
 
 export interface AuthUser {
@@ -51,6 +57,7 @@ export interface AuthUser {
   // session_expires_at; the browser also tracks idle activity locally.
   session_started_at?: string | null
   session_expires_at?: string | null
+  permissions?: string[]
   // The staff record linked to this account, if any. Staff users only see
   // their own leave and profile through it.
   staff_id: string | null
@@ -523,6 +530,43 @@ export type RentPayment = {
   voided_at: string | null
   void_reason: string | null
   created_at: string
+}
+
+export type DepositTransaction = {
+  transaction_id: string
+  lease_id: string
+  transaction_type: "topup" | "refund" | "adjustment" | string
+  amount_kes: number
+  amount_usd: number
+  transaction_date: string
+  reference: string | null
+  notes: string | null
+  voided_at: string | null
+  void_reason: string | null
+  created_at: string
+}
+
+export type Invoice = {
+  invoice_id: string
+  invoice_number: string
+  lease_id: string
+  property_id: string
+  unit_id: string | null
+  tenant_id: string | null
+  period_key: string | null
+  issue_date: string
+  due_date: string | null
+  amount_kes: number
+  description: string | null
+  status: string
+  paid_at: string | null
+  notes: string | null
+  created_at: string
+  updated_at: string
+  property_alias?: string | null
+  unit_label?: string | null
+  tenant_name?: string | null
+  tenant_email?: string | null
 }
 
 export type UtilityCharge = {

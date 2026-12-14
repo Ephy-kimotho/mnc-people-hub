@@ -26,6 +26,8 @@ import {
   fetchUsdKesRate,
   fetchUnits,
   fetchUtilityCharges,
+  fetchInvoices,
+  fetchDepositTransactions,
   propertyKeys,
 } from "@/lib/api/properties"
 
@@ -188,6 +190,22 @@ export function useRentPayments(
     queryKey: propertyKeys.rentPayments(leaseId ?? "", periodKey ?? ""),
     queryFn: () => fetchRentPayments(leaseId!, periodKey!),
     enabled: Boolean(enabled && leaseId && periodKey),
+  })
+}
+
+export function useDepositTransactions(leaseId?: string) {
+  return useQuery({
+    queryKey: propertyKeys.depositTransactions(leaseId ?? ""),
+    queryFn: () => fetchDepositTransactions(leaseId!),
+    enabled: Boolean(leaseId),
+  })
+}
+
+export function useInvoices(filters: Record<string, string | undefined> = {}) {
+  return useQuery({
+    queryKey: propertyKeys.invoices(filters),
+    queryFn: () => fetchInvoices(filters),
+    placeholderData: keepPreviousData,
   })
 }
 

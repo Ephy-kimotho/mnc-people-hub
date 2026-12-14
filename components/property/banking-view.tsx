@@ -30,7 +30,7 @@ import {
   propertyKeys,
   restoreBankAccount,
 } from "@/lib/api/properties"
-import { canManageProperty } from "@/lib/permissions"
+import { canManageProperty, hasPermission } from "@/lib/permissions"
 import type { BankAccount, RentCollection } from "@/lib/types"
 import { useAuth } from "@/providers/auth-provider"
 
@@ -44,7 +44,8 @@ function maskAccount(number: string | null) {
 export function BankingView() {
   const { user } = useAuth()
   const canManage = canManageProperty(user)
-  const isAdmin = user?.role === "admin"
+  const isAdmin = hasPermission(user, "bank:manage")
+  const canDeleteBank = hasPermission(user, "bank:delete")
   const queryClient = useQueryClient()
   const accounts = useBankAccounts(true)
   const [period, setPeriod] = useState(format(new Date(), "yyyy-MM"))
@@ -156,7 +157,7 @@ export function BankingView() {
                           >
                             {account.is_active ? "Archive" : "Restore"}
                           </DropdownMenuItem>
-                          {isAdmin ? (
+                          {canDeleteBank ? (
                             <DropdownMenuItem
                               variant="destructive"
                               onSelect={() => open("delete", account)}

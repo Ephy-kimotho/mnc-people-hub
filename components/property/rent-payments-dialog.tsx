@@ -22,6 +22,7 @@ import { useRentPayments } from "@/hooks/use-properties"
 import { getErrorMessage } from "@/lib/api/errors"
 import {
   fetchRentReceipt,
+  fetchRentReceiptPdf,
   propertyKeys,
   updateRentPayment,
   voidRentPayment,
@@ -86,6 +87,20 @@ export function RentPaymentsDialog({
     onError: (error) =>
       toast.error(getErrorMessage(error, "Couldn't void the payment.")),
   })
+
+  async function downloadReceiptPdf(payment: RentPayment) {
+    try {
+      const blob = await fetchRentReceiptPdf(payment.payment_id)
+      const url = URL.createObjectURL(blob)
+      const link = document.createElement("a")
+      link.href = url
+      link.download = `${payment.receipt_number || payment.payment_id}.pdf`
+      link.click()
+      URL.revokeObjectURL(url)
+    } catch (error) {
+      toast.error(getErrorMessage(error, "Couldn't download the receipt PDF."))
+    }
+  }
 
   async function openReceipt(payment: RentPayment) {
     try {
@@ -180,6 +195,14 @@ export function RentPaymentsDialog({
                         onClick={() => openReceipt(payment)}
                       >
                         Receipt
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="rounded-full"
+                        onClick={() => downloadReceiptPdf(payment)}
+                      >
+                        PDF
                       </Button>
                       {!payment.voided_at ? (
                         <>
