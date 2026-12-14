@@ -2,6 +2,7 @@
 
 import { format } from "date-fns"
 import { EllipsisVerticalIcon, LandmarkIcon, PlusIcon } from "lucide-react"
+import Link from "next/link"
 import { useState } from "react"
 
 import { PageHeader } from "@/components/dashboard/page-header"
@@ -219,13 +220,22 @@ export function BankingView() {
               Expected against paid for each active lease.
             </p>
           </div>
-          <Input
-            type="month"
-            value={period}
-            onChange={(event) => setPeriod(event.target.value)}
-            className="h-10 w-44 rounded-xl"
-            aria-label="Rent period"
-          />
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              asChild
+              variant="outline"
+              className="h-10 rounded-full px-4"
+            >
+              <Link href="/property/payments">Receipts & payments</Link>
+            </Button>
+            <Input
+              type="month"
+              value={period}
+              onChange={(event) => setPeriod(event.target.value)}
+              className="h-10 w-44 rounded-xl"
+              aria-label="Rent period"
+            />
+          </div>
         </div>
 
         {rent.isPending ? (

@@ -1,6 +1,7 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query"
 
 import {
+  fetchAllRentPayments,
   fetchAllUnits,
   fetchBankAccounts,
   fetchContacts,
@@ -190,6 +191,14 @@ export function useRentPayments(
     queryKey: propertyKeys.rentPayments(leaseId ?? "", periodKey ?? ""),
     queryFn: () => fetchRentPayments(leaseId!, periodKey!),
     enabled: Boolean(enabled && leaseId && periodKey),
+  })
+}
+
+export function useAllRentPayments(periodKey?: string) {
+  return useQuery({
+    queryKey: propertyKeys.allRentPayments(periodKey),
+    queryFn: () => fetchAllRentPayments(periodKey),
+    placeholderData: keepPreviousData,
   })
 }
 

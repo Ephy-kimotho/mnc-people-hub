@@ -27,6 +27,7 @@ import type {
   PropertyUnit,
   Reminder,
   RentCollection,
+  RentPaymentListItem,
   UtilityCharge,
   DepositTransaction,
   Invoice,
@@ -65,6 +66,8 @@ export const propertyKeys = {
   rent: (period: string) => ["property", "rent", period] as const,
   rentPayments: (leaseId: string, period: string) =>
     ["property", "rent-payments", leaseId, period] as const,
+  allRentPayments: (period?: string) =>
+    ["property", "rent-payments-all", period ?? "all"] as const,
   utilityCharges: (leaseId: string) =>
     ["property", "utility-charges", leaseId] as const,
   depositTransactions: (leaseId: string) =>
@@ -716,6 +719,14 @@ export async function updateMaintenance(
 export async function fetchRentPayments(leaseId: string, periodKey: string) {
   const response = await axiosInstance.get<RentPayment[]>(
     `/property/rent-payments/${leaseId}/${periodKey}`
+  )
+  return response.data
+}
+
+export async function fetchAllRentPayments(periodKey?: string) {
+  const response = await axiosInstance.get<RentPaymentListItem[]>(
+    "/property/rent-payments",
+    { params: clean({ period_key: periodKey }) }
   )
   return response.data
 }

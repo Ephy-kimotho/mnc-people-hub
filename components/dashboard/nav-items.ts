@@ -19,6 +19,7 @@ import {
   UserIcon,
   UsersIcon,
   UserPlus,
+  WalletIcon,
   WrenchIcon,
   type LucideIcon,
 } from "lucide-react"
@@ -58,6 +59,7 @@ export const propertyNavItems: NavItem[] = [
   { title: "Tenants", href: "/property/tenants", icon: UsersIcon },
   { title: "Leases", href: "/property/leases", icon: FileTextIcon },
   { title: "Invoices", href: "/property/invoices", icon: ReceiptTextIcon },
+  { title: "Payments", href: "/property/payments", icon: WalletIcon },
   {
     title: "Needs Attention",
     href: "/property/needs-attention",

@@ -533,6 +533,15 @@ export type RentPayment = {
   created_at: string
 }
 
+export type RentPaymentListItem = RentPayment & {
+  expected_kes: number | null
+  period_paid_kes: number
+  tenant_full_name: string | null
+  tenant_company_name: string | null
+  property_alias: string | null
+  unit_label: string | null
+}
+
 export type DepositTransaction = {
   transaction_id: string
   lease_id: string
