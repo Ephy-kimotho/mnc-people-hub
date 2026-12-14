@@ -1,6 +1,7 @@
 import {
   AlertTriangleIcon,
   BellIcon,
+  BookOpenIcon,
   Building2Icon,
   CalendarDaysIcon,
   CalendarRangeIcon,
@@ -49,6 +50,7 @@ export const navItems: NavItem[] = [
   { title: "Settings", href: "/settings", icon: SettingsIcon },
   { title: "Audit Log", href: "/audit", icon: ScrollTextIcon },
   { title: "Auth Audit", href: "/audit/auth", icon: ShieldCheckIcon },
+  { title: "User Guide", href: "/guide", icon: BookOpenIcon },
 ]
 
 export type NavSection = "people" | "property"
@@ -69,9 +71,15 @@ export const propertyNavItems: NavItem[] = [
   { title: "Maintenance", href: "/property/operations", icon: WrenchIcon },
   { title: "WhatsApp", href: "/whatsapp", icon: MessageCircleIcon },
   { title: "Banking", href: "/property/banking", icon: LandmarkIcon },
+  { title: "User Guide", href: "/guide", icon: BookOpenIcon },
 ]
 
-export const allNavItems = [...navItems, ...propertyNavItems]
+// Deduplicated so shared links such as User Guide appear once in search/breadcrumbs
+export const allNavItems = Array.from(
+  new Map(
+    [...navItems, ...propertyNavItems].map((item) => [item.href, item])
+  ).values()
+)
 
 export function sectionForPath(pathname: string): NavSection {
   return pathname === "/property" ||
