@@ -486,13 +486,28 @@ export async function createLease(values: LeaseInput & { status?: string }) {
   return response.data
 }
 
+type LeaseUpdateInput = Omit<
+  Partial<LeaseInput>,
+  "service_charge_kes" | "service_charge_account_id"
+> & {
+  status?: string
+  service_charge_kes?: number | null
+  service_charge_account_id?: string | null
+}
+
 export async function updateLease(
   leaseId: string,
-  values: Partial<LeaseInput> & { status?: string }
+  values: LeaseUpdateInput
 ) {
+  // Keep explicit nulls so clearing a service charge or its account reaches the API
+  const body = Object.fromEntries(
+    Object.entries(values).filter(
+      ([, value]) => value !== undefined && value !== ""
+    )
+  )
   const response = await axiosInstance.patch<Lease>(
     `/property/leases/${leaseId}`,
-    clean(values)
+    body
   )
   return response.data
 }

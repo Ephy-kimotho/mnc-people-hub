@@ -95,12 +95,10 @@ export function PropertyServiceChargesTab({
                     </td>
                     <td className="px-5 py-3 text-right">
                       <Link
-                        href={`/property/tenants/${tenant.tenant_id}`}
+                        href="/property/leases"
                         className="text-sm italic text-muted-foreground hover:text-foreground hover:underline"
                       >
-                        <span className="hidden sm:inline">
-                          Edit in tenant profile
-                        </span>
+                        <span className="hidden sm:inline">Edit lease</span>
                         <span className="sm:hidden">Edit</span>
                       </Link>
                     </td>

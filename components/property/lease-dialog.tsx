@@ -20,7 +20,12 @@ import {
 } from "@/components/ui/dialog"
 import { FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
-import { useProperties, useTenants, useUnits } from "@/hooks/use-properties"
+import {
+  useBankAccounts,
+  useProperties,
+  useTenants,
+  useUnits,
+} from "@/hooks/use-properties"
 import { getErrorMessage } from "@/lib/api/errors"
 import {
   createLease,
@@ -99,6 +104,12 @@ function LeaseForm({ lease, onDone }: { lease?: Lease; onDone: () => void }) {
   })
   const propertyId = form.watch("property_id")
   const units = useUnits(propertyId)
+  const bankAccounts = useBankAccounts(true)
+  const serviceChargeAccounts = (bankAccounts.data ?? []).filter(
+    (account) =>
+      account.is_active ||
+      account.account_id === lease?.service_charge_account_id
+  )
 
   const [docName, setDocName] = useState<string | null>(
     lease?.has_document
@@ -161,7 +172,12 @@ function LeaseForm({ lease, onDone }: { lease?: Lease; onDone: () => void }) {
   const mutation = useMutation({
     mutationFn: (values: LeaseInput) =>
       lease
-        ? updateLease(lease.lease_id, { ...values, status })
+        ? updateLease(lease.lease_id, {
+            ...values,
+            service_charge_kes: values.service_charge_kes ?? null,
+            service_charge_account_id: values.service_charge_account_id ?? null,
+            status,
+          })
         : createLease({ ...values, status }),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: propertyKeys.all })
@@ -351,6 +367,53 @@ function LeaseForm({ lease, onDone }: { lease?: Lease; onDone: () => void }) {
                 </option>
               ))}
             </select>
+          </div>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-2">
+            <FieldLabel htmlFor="lease-service-charge" className={labelClass}>
+              Monthly service charge (KES)
+            </FieldLabel>
+            <Input
+              id="lease-service-charge"
+              type="number"
+              min="0"
+              step="0.01"
+              placeholder="0"
+              className={inputClass}
+              {...form.register("service_charge_kes")}
+            />
+            <p className="text-xs text-muted-foreground">
+              Recurring monthly charge. Leave blank or 0 if none applies.
+            </p>
+          </div>
+          <div className="grid gap-2">
+            <FieldLabel
+              htmlFor="lease-service-charge-account"
+              className={labelClass}
+            >
+              Service charge account
+            </FieldLabel>
+            <select
+              id="lease-service-charge-account"
+              className={inputClass}
+              {...form.register("service_charge_account_id")}
+            >
+              <option value="">No account selected</option>
+              {serviceChargeAccounts.map((account) => (
+                <option key={account.account_id} value={account.account_id}>
+                  {account.bank_name} — {account.account_name}
+                  {account.account_number ? ` · ${account.account_number}` : ""}
+                  {account.is_active ? "" : " (archived)"}
+                </option>
+              ))}
+            </select>
+            <p className="text-xs text-muted-foreground">
+              {serviceChargeAccounts.length === 0
+                ? "No bank accounts yet — add one under Property → Banking."
+                : "Where this tenant's monthly service charge is routed."}
+            </p>
           </div>
         </div>
 
