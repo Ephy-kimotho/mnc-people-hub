@@ -25,6 +25,7 @@ import {
   fetchTenantVehicles,
   fetchUsdKesRate,
   fetchUnits,
+  fetchUtilityCharges,
   propertyKeys,
 } from "@/lib/api/properties"
 
@@ -187,6 +188,14 @@ export function useRentPayments(
     queryKey: propertyKeys.rentPayments(leaseId ?? "", periodKey ?? ""),
     queryFn: () => fetchRentPayments(leaseId!, periodKey!),
     enabled: Boolean(enabled && leaseId && periodKey),
+  })
+}
+
+export function useUtilityCharges(leaseId?: string) {
+  return useQuery({
+    queryKey: propertyKeys.utilityCharges(leaseId ?? ""),
+    queryFn: () => fetchUtilityCharges(leaseId!),
+    enabled: Boolean(leaseId),
   })
 }
 

@@ -105,6 +105,12 @@ export const leaseSchema = z
     service_charge_kes: optionalNumber,
     service_charge_account_id: optionalText,
     rent_routing_account_id: optionalText,
+    electricity_provider: optionalText,
+    electricity_account_number: optionalText,
+    electricity_meter_number: optionalText,
+    water_provider: optionalText,
+    water_account_number: optionalText,
+    water_meter_number: optionalText,
     notes: optionalText,
   })
   .refine(

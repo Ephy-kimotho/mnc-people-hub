@@ -27,6 +27,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { TenantDialog } from "@/components/property/tenant-dialog"
 import { TenantDocumentDialog } from "@/components/property/tenant-document-dialog"
 import { TenantVehicleDialog } from "@/components/property/tenant-vehicle-dialog"
+import { TenantUtilitiesTab } from "@/components/property/tenant-utilities-tab"
 import {
   useTenant,
   useTenantDocuments,
@@ -359,6 +360,9 @@ export function TenantDetail({ tenantId }: { tenantId: string }) {
               <TabsTrigger value="lease" className="px-3">
                 Lease &amp; Deposits
               </TabsTrigger>
+              <TabsTrigger value="utilities" className="px-3">
+                Utilities
+              </TabsTrigger>
               <TabsTrigger value="documents" className="px-3">
                 Documents
               </TabsTrigger>
@@ -632,6 +636,10 @@ export function TenantDetail({ tenantId }: { tenantId: string }) {
                 No lease on file for this tenant.
               </div>
             )}
+          </TabsContent>
+
+          <TabsContent value="utilities" className="p-5">
+            <TenantUtilitiesTab tenant={tenant} />
           </TabsContent>
 
           <TabsContent value="documents" className="p-5">

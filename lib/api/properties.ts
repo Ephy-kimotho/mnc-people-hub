@@ -27,6 +27,7 @@ import type {
   PropertyUnit,
   Reminder,
   RentCollection,
+  UtilityCharge,
   Tenant,
   TenantDocument,
   TenantVehicle,
@@ -62,6 +63,8 @@ export const propertyKeys = {
   rent: (period: string) => ["property", "rent", period] as const,
   rentPayments: (leaseId: string, period: string) =>
     ["property", "rent-payments", leaseId, period] as const,
+  utilityCharges: (leaseId: string) =>
+    ["property", "utility-charges", leaseId] as const,
   depositTopups: () => ["property", "deposit-topups"] as const,
   needsAttention: () => ["property", "needs-attention"] as const,
   reminders: (filters: { property_id?: string; completed?: boolean }) =>
@@ -710,6 +713,54 @@ export async function fetchRentReceipt(paymentId: string) {
     { responseType: "blob" }
   )
   return response.data
+}
+
+export async function fetchUtilityCharges(leaseId: string) {
+  const response = await axiosInstance.get<UtilityCharge[]>(
+    "/property/utility-charges",
+    { params: { lease_id: leaseId } }
+  )
+  return response.data
+}
+
+export async function createUtilityCharge(values: {
+  lease_id: string
+  utility_type: string
+  period_key: string
+  amount_kes: number
+  previous_reading?: number
+  current_reading?: number
+  paid?: boolean
+  notes?: string
+}) {
+  const response = await axiosInstance.post<UtilityCharge>(
+    "/property/utility-charges",
+    clean(values)
+  )
+  return response.data
+}
+
+export async function updateUtilityCharge(
+  chargeId: string,
+  values: Partial<{
+    utility_type: string
+    period_key: string
+    amount_kes: number
+    previous_reading: number
+    current_reading: number
+    paid: boolean
+    notes: string
+  }>
+) {
+  const response = await axiosInstance.patch<UtilityCharge>(
+    `/property/utility-charges/${chargeId}`,
+    clean(values)
+  )
+  return response.data
+}
+
+export async function deleteUtilityCharge(chargeId: string) {
+  await axiosInstance.delete(`/property/utility-charges/${chargeId}`)
 }
 
 export async function resolveMaintenance(maintenanceId: string) {

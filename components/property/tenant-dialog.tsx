@@ -167,6 +167,12 @@ function TenantForm({
         deposit_target_months: 2,
         service_charge_account_id: undefined,
         rent_routing_account_id: undefined,
+        electricity_provider: undefined,
+        electricity_account_number: undefined,
+        electricity_meter_number: undefined,
+        water_provider: undefined,
+        water_account_number: undefined,
+        water_meter_number: undefined,
         notes: undefined,
       })
 

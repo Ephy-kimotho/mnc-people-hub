@@ -378,6 +378,12 @@ export type Tenant = {
   deposit_kes?: number | null
   deposit_usd?: number | null
   service_charge_kes?: number | null
+  electricity_provider?: string | null
+  electricity_account_number?: string | null
+  electricity_meter_number?: string | null
+  water_provider?: string | null
+  water_account_number?: string | null
+  water_meter_number?: string | null
 }
 
 export type Lease = {
@@ -398,7 +404,11 @@ export type Lease = {
   service_charge_account_id: string | null
   rent_routing_account_id: string | null
   electricity_provider: string | null
+  electricity_account_number?: string | null
+  electricity_meter_number?: string | null
   water_provider: string | null
+  water_account_number?: string | null
+  water_meter_number?: string | null
   status: string
   notes: string | null
   document_url?: string | null
@@ -513,6 +523,25 @@ export type RentPayment = {
   voided_at: string | null
   void_reason: string | null
   created_at: string
+}
+
+export type UtilityCharge = {
+  charge_id: string
+  lease_id: string
+  property_id: string
+  unit_id: string | null
+  tenant_id: string | null
+  utility_type: "electricity" | "water" | "other" | string
+  period_key: string
+  amount_kes: number
+  previous_reading: number | null
+  current_reading: number | null
+  paid: boolean
+  paid_at: string | null
+  notes: string | null
+  property_alias?: string | null
+  unit_label?: string | null
+  tenant_name?: string | null
 }
 
 export type DepositAlert = {

@@ -88,6 +88,12 @@ function LeaseForm({ lease, onDone }: { lease?: Lease; onDone: () => void }) {
       service_charge_kes: lease?.service_charge_kes ?? undefined,
       service_charge_account_id: lease?.service_charge_account_id ?? "",
       rent_routing_account_id: lease?.rent_routing_account_id ?? "",
+      electricity_provider: lease?.electricity_provider ?? "",
+      electricity_account_number: lease?.electricity_account_number ?? "",
+      electricity_meter_number: lease?.electricity_meter_number ?? "",
+      water_provider: lease?.water_provider ?? "",
+      water_account_number: lease?.water_account_number ?? "",
+      water_meter_number: lease?.water_meter_number ?? "",
       notes: lease?.notes ?? "",
     },
   })
@@ -345,6 +351,45 @@ function LeaseForm({ lease, onDone }: { lease?: Lease; onDone: () => void }) {
                 </option>
               ))}
             </select>
+          </div>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-2">
+            <FieldLabel htmlFor="lease-elec-provider" className={labelClass}>
+              Electricity provider
+            </FieldLabel>
+            <Input id="lease-elec-provider" className={inputClass} placeholder="KPLC" {...form.register("electricity_provider")} />
+          </div>
+          <div className="grid gap-2">
+            <FieldLabel htmlFor="lease-elec-account" className={labelClass}>
+              Electricity account no.
+            </FieldLabel>
+            <Input id="lease-elec-account" className={inputClass} {...form.register("electricity_account_number")} />
+          </div>
+          <div className="grid gap-2">
+            <FieldLabel htmlFor="lease-elec-meter" className={labelClass}>
+              Electricity meter no.
+            </FieldLabel>
+            <Input id="lease-elec-meter" className={inputClass} {...form.register("electricity_meter_number")} />
+          </div>
+          <div className="grid gap-2">
+            <FieldLabel htmlFor="lease-water-provider" className={labelClass}>
+              Water provider
+            </FieldLabel>
+            <Input id="lease-water-provider" className={inputClass} placeholder="Nairobi Water" {...form.register("water_provider")} />
+          </div>
+          <div className="grid gap-2">
+            <FieldLabel htmlFor="lease-water-account" className={labelClass}>
+              Water account no.
+            </FieldLabel>
+            <Input id="lease-water-account" className={inputClass} {...form.register("water_account_number")} />
+          </div>
+          <div className="grid gap-2">
+            <FieldLabel htmlFor="lease-water-meter" className={labelClass}>
+              Water meter no.
+            </FieldLabel>
+            <Input id="lease-water-meter" className={inputClass} {...form.register("water_meter_number")} />
           </div>
         </div>
 
