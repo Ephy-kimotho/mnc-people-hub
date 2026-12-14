@@ -706,7 +706,7 @@ export async function voidRentPayment(paymentId: string, reason: string) {
 
 export async function fetchRentReceipt(paymentId: string) {
   const response = await axiosInstance.get<Blob>(
-    `/property/rent-payments/${paymentId}/receipt`,
+    `/property/rent-receipts/${paymentId}`,
     { responseType: "blob" }
   )
   return response.data
