@@ -86,14 +86,16 @@ export function RolesView() {
     if (rolePermissions.data) setChecked(new Set(rolePermissions.data))
   }, [rolePermissions.data])
 
-  // Keep the selection valid after a role is deleted or renamed elsewhere
+  // Keep the selection valid if a role is deleted elsewhere. Skip while a
+  // refetch is in flight so a newly created role isn't replaced by the
+  // previous list before it arrives.
   useEffect(() => {
-    if (!roles.data?.length) return
+    if (roles.isFetching || !roles.data?.length) return
     if (roles.data.some((role) => role.name === selected)) return
     const fallback =
       roles.data.find((role) => role.name === "manager") ?? roles.data[0]
     setSelected(fallback.name)
-  }, [roles.data, selected])
+  }, [roles.data, roles.isFetching, selected])
 
   const selectedRole: Role | undefined = roles.data?.find(
     (role) => role.name === selected
@@ -121,6 +123,12 @@ export function RolesView() {
         description: createForm.description || null,
       }),
     onSuccess: (role) => {
+      queryClient.setQueryData<Role[]>(rolesKey, (current) => {
+        if (!current) return [role]
+        return [...current, role].sort((a, b) =>
+          a.name.localeCompare(b.name)
+        )
+      })
       void queryClient.invalidateQueries({ queryKey: rolesKey })
       setSelected(role.name)
       setCreateOpen(false)
