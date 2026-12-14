@@ -1,10 +1,11 @@
 "use client"
 
-import { addYears, endOfYear, parseISO } from "date-fns"
+import { addYears, endOfYear, isValid, parseISO } from "date-fns"
 import { CalendarIcon } from "lucide-react"
 import { useState } from "react"
 
 import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
 import { Calendar } from "@/components/ui/calendar"
 import {
   Popover,
@@ -27,6 +28,9 @@ type DatePickerProps = {
   // Range shown in the month/year dropdowns
   startMonth?: Date
   endMonth?: Date
+  // Allow typing the date directly (native date input), including years
+  // before the calendar dropdown's usual 2000 start.
+  allowManual?: boolean
   className?: string
 }
 
@@ -40,10 +44,27 @@ export function DatePicker({
   minDate,
   startMonth = new Date(2000, 0),
   endMonth = endOfYear(addYears(new Date(), 2)),
+  allowManual = false,
   className,
 }: DatePickerProps) {
   const [open, setOpen] = useState(false)
-  const selected = value ? parseISO(value) : undefined
+  const selected = value && isValid(parseISO(value)) ? parseISO(value) : undefined
+
+  if (allowManual) {
+    return (
+      <Input
+        id={id}
+        type="date"
+        value={value}
+        min={minDate}
+        max={formatISODate(endMonth)}
+        disabled={disabled}
+        aria-invalid={invalid}
+        onChange={(event) => onChange(event.target.value)}
+        className={cn("font-normal", className)}
+      />
+    )
+  }
 
   return (
     <Popover open={open} onOpenChange={setOpen}>

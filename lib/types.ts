@@ -492,10 +492,27 @@ export type RentCollection = {
   payment_method: string | null
   payment_ref: string | null
   notes: string | null
+  latest_receipt_number?: string | null
+  latest_payment_id?: string | null
   property_alias?: string
   unit_label?: string
   tenant_full_name?: string | null
   tenant_company_name?: string | null
+}
+
+export type RentPayment = {
+  payment_id: string
+  lease_id: string
+  period_key: string
+  amount_kes: number
+  payment_method: string | null
+  payment_ref: string | null
+  paid_at: string
+  notes: string | null
+  receipt_number: string | null
+  voided_at: string | null
+  void_reason: string | null
+  created_at: string
 }
 
 export type DepositAlert = {

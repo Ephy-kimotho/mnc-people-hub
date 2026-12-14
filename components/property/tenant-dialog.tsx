@@ -355,6 +355,10 @@ function TenantForm({
                     value={field.value ?? ""}
                     onChange={field.onChange}
                     placeholder="mm/dd/yyyy"
+                    allowManual
+                    minDate="1900-01-01"
+                    startMonth={new Date(1900, 0)}
+                    endMonth={new Date()}
                     className={inputClass}
                   />
                 )}

@@ -285,8 +285,10 @@ function EditProfileForm({
                 name="date_of_birth"
                 label="Date of Birth"
                 placeholder="Pick a date of birth"
-                startMonth={new Date(1940, 0)}
+                startMonth={new Date(1900, 0)}
                 endMonth={new Date()}
+                allowManual
+                minDate="1900-01-01"
               />
             </div>
 
@@ -536,7 +538,12 @@ function DateField({
   startMonth,
   endMonth,
   ...props
-}: BaseFieldProps & { startMonth?: Date; endMonth?: Date }) {
+}: BaseFieldProps & {
+  startMonth?: Date
+  endMonth?: Date
+  allowManual?: boolean
+  minDate?: string
+}) {
   return (
     <Controller
       name={props.name}
@@ -552,6 +559,8 @@ function DateField({
             invalid={fieldState.invalid}
             startMonth={startMonth}
             endMonth={endMonth}
+            allowManual={props.allowManual}
+            minDate={props.minDate}
             className={inputClass}
           />
           <FieldError errors={[fieldState.error]} className="text-xs" />

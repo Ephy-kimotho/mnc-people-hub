@@ -6,6 +6,9 @@ import { useState } from "react"
 
 import { PageHeader } from "@/components/dashboard/page-header"
 import { Badge } from "@/components/ui/badge"
+import { useMutation, useQueryClient } from "@tanstack/react-query"
+import toast from "react-hot-toast"
+
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import {
@@ -18,9 +21,15 @@ import { Input } from "@/components/ui/input"
 import { BankAccountDialog } from "@/components/property/bank-account-dialog"
 import { DeleteBankAccountDialog } from "@/components/property/delete-bank-account-dialog"
 import { RentPaymentDialog } from "@/components/property/rent-payment-dialog"
+import { RentPaymentsDialog } from "@/components/property/rent-payments-dialog"
 import { useBankAccounts, useRentCollection } from "@/hooks/use-properties"
 import { getErrorMessage } from "@/lib/api/errors"
 import { formatCurrency } from "@/lib/format"
+import {
+  archiveBankAccount,
+  propertyKeys,
+  restoreBankAccount,
+} from "@/lib/api/properties"
 import { canManageProperty } from "@/lib/permissions"
 import type { BankAccount, RentCollection } from "@/lib/types"
 import { useAuth } from "@/providers/auth-provider"
@@ -36,12 +45,29 @@ export function BankingView() {
   const { user } = useAuth()
   const canManage = canManageProperty(user)
   const isAdmin = user?.role === "admin"
-  const accounts = useBankAccounts()
+  const queryClient = useQueryClient()
+  const accounts = useBankAccounts(true)
   const [period, setPeriod] = useState(format(new Date(), "yyyy-MM"))
   const rent = useRentCollection(period)
   const [dialog, setDialog] = useState<"bank" | "delete" | null>(null)
   const [selected, setSelected] = useState<BankAccount>()
   const [payment, setPayment] = useState<RentCollection>()
+  const [history, setHistory] = useState<RentCollection>()
+
+  const archive = useMutation({
+    mutationFn: (account: BankAccount) =>
+      account.is_active
+        ? archiveBankAccount(account.account_id)
+        : restoreBankAccount(account.account_id),
+    onSuccess: (_data, account) => {
+      void queryClient.invalidateQueries({ queryKey: propertyKeys.banks() })
+      toast.success(
+        account.is_active ? "Bank account archived" : "Bank account restored"
+      )
+    },
+    onError: (error) =>
+      toast.error(getErrorMessage(error, "Couldn't update the account.")),
+  })
 
   function open(kind: "bank" | "delete", account?: BankAccount) {
     setSelected(account)
@@ -102,7 +128,10 @@ export function BankingView() {
                   </div>
                   <div className="flex shrink-0 items-center gap-1">
                     <Badge variant="outline">{account.currency}</Badge>
-                    {isAdmin ? (
+                    {!account.is_active ? (
+                      <Badge variant="secondary">Archived</Badge>
+                    ) : null}
+                    {canManage ? (
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
                           <Button
@@ -114,18 +143,27 @@ export function BankingView() {
                             <span className="sr-only">Account actions</span>
                           </Button>
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="w-40">
+                        <DropdownMenuContent align="end" className="w-44">
+                          {isAdmin ? (
+                            <DropdownMenuItem
+                              onSelect={() => open("bank", account)}
+                            >
+                              Edit
+                            </DropdownMenuItem>
+                          ) : null}
                           <DropdownMenuItem
-                            onSelect={() => open("bank", account)}
+                            onSelect={() => archive.mutate(account)}
                           >
-                            Edit
+                            {account.is_active ? "Archive" : "Restore"}
                           </DropdownMenuItem>
-                          <DropdownMenuItem
-                            variant="destructive"
-                            onSelect={() => open("delete", account)}
-                          >
-                            Delete
-                          </DropdownMenuItem>
+                          {isAdmin ? (
+                            <DropdownMenuItem
+                              variant="destructive"
+                              onSelect={() => open("delete", account)}
+                            >
+                              Delete
+                            </DropdownMenuItem>
+                          ) : null}
                         </DropdownMenuContent>
                       </DropdownMenu>
                     ) : null}
@@ -242,14 +280,24 @@ export function BankingView() {
                       <Badge variant="secondary">Paid</Badge>
                     )}
                     {canManage ? (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="rounded-full"
-                        onClick={() => setPayment(row)}
-                      >
-                        Record
-                      </Button>
+                      <>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="rounded-full"
+                          onClick={() => setHistory(row)}
+                        >
+                          Payments
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="rounded-full"
+                          onClick={() => setPayment(row)}
+                        >
+                          Record
+                        </Button>
+                      </>
                     ) : null}
                   </div>
                 </li>
@@ -268,6 +316,11 @@ export function BankingView() {
         open={dialog === "delete"}
         onOpenChange={(next) => !next && setDialog(null)}
         account={selected}
+      />
+      <RentPaymentsDialog
+        open={Boolean(history)}
+        onOpenChange={(next) => !next && setHistory(undefined)}
+        row={history}
       />
       <RentPaymentDialog
         open={Boolean(payment)}

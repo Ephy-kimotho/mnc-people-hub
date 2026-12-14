@@ -18,6 +18,7 @@ import {
   fetchPropertyPayments,
   fetchReminders,
   fetchRentCollection,
+  fetchRentPayments,
   fetchTenant,
   fetchTenantDocuments,
   fetchTenants,
@@ -162,10 +163,10 @@ export function useLeases(
   })
 }
 
-export function useBankAccounts() {
+export function useBankAccounts(includeInactive = false) {
   return useQuery({
-    queryKey: propertyKeys.banks(),
-    queryFn: fetchBankAccounts,
+    queryKey: propertyKeys.banks(includeInactive),
+    queryFn: () => fetchBankAccounts(includeInactive),
   })
 }
 
@@ -174,6 +175,18 @@ export function useRentCollection(periodKey: string) {
     queryKey: propertyKeys.rent(periodKey),
     queryFn: () => fetchRentCollection(periodKey),
     enabled: /^\d{4}-\d{2}$/.test(periodKey),
+  })
+}
+
+export function useRentPayments(
+  leaseId?: string,
+  periodKey?: string,
+  enabled = true
+) {
+  return useQuery({
+    queryKey: propertyKeys.rentPayments(leaseId ?? "", periodKey ?? ""),
+    queryFn: () => fetchRentPayments(leaseId!, periodKey!),
+    enabled: Boolean(enabled && leaseId && periodKey),
   })
 }
 

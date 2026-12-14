@@ -11,6 +11,7 @@ import type {
 } from "@/lib/schemas/property"
 import type {
   BankAccount,
+  RentPayment,
   DepositTopup,
   FxRate,
   InsurancePolicy,
@@ -56,8 +57,11 @@ export const propertyKeys = {
     ["property", "tenants", "vehicles", id] as const,
   leases: (filters: { property_id?: string; status?: string }) =>
     ["property", "leases", filters] as const,
-  banks: () => ["property", "bank-accounts"] as const,
+  banks: (includeInactive = false) =>
+    ["property", "bank-accounts", includeInactive] as const,
   rent: (period: string) => ["property", "rent", period] as const,
+  rentPayments: (leaseId: string, period: string) =>
+    ["property", "rent-payments", leaseId, period] as const,
   depositTopups: () => ["property", "deposit-topups"] as const,
   needsAttention: () => ["property", "needs-attention"] as const,
   reminders: (filters: { property_id?: string; completed?: boolean }) =>
@@ -496,9 +500,10 @@ export async function deleteLeaseDocument(leaseId: string) {
 
 // ── Bank accounts ─────────────────────────────────────────────────
 
-export async function fetchBankAccounts() {
+export async function fetchBankAccounts(includeInactive = false) {
   const response = await axiosInstance.get<BankAccount[]>(
-    "/property/bank-accounts"
+    "/property/bank-accounts",
+    { params: { include_inactive: includeInactive } }
   )
   return response.data
 }
@@ -524,6 +529,20 @@ export async function updateBankAccount(
 
 export async function deleteBankAccount(accountId: string) {
   await axiosInstance.delete(`/property/bank-accounts/${accountId}`)
+}
+
+export async function archiveBankAccount(accountId: string) {
+  const response = await axiosInstance.post<BankAccount>(
+    `/property/bank-accounts/${accountId}/archive`
+  )
+  return response.data
+}
+
+export async function restoreBankAccount(accountId: string) {
+  const response = await axiosInstance.post<BankAccount>(
+    `/property/bank-accounts/${accountId}/restore`
+  )
+  return response.data
 }
 
 // ── Rent collection ───────────────────────────────────────────────
@@ -649,6 +668,46 @@ export async function updateMaintenance(
   const response = await axiosInstance.patch<Maintenance>(
     `/property/maintenance/${maintenanceId}`,
     clean(values)
+  )
+  return response.data
+}
+
+export async function fetchRentPayments(leaseId: string, periodKey: string) {
+  const response = await axiosInstance.get<RentPayment[]>(
+    `/property/rent-payments/${leaseId}/${periodKey}`
+  )
+  return response.data
+}
+
+export async function updateRentPayment(
+  paymentId: string,
+  values: Partial<{
+    amount_kes: number
+    payment_method: string
+    payment_ref: string
+    paid_at: string
+    notes: string
+  }>
+) {
+  const response = await axiosInstance.patch<RentPayment>(
+    `/property/rent-payments/${paymentId}`,
+    clean(values)
+  )
+  return response.data
+}
+
+export async function voidRentPayment(paymentId: string, reason: string) {
+  const response = await axiosInstance.post<RentPayment>(
+    `/property/rent-payments/${paymentId}/void`,
+    { reason }
+  )
+  return response.data
+}
+
+export async function fetchRentReceipt(paymentId: string) {
+  const response = await axiosInstance.get<Blob>(
+    `/property/rent-payments/${paymentId}/receipt`,
+    { responseType: "blob" }
   )
   return response.data
 }

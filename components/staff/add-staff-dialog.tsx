@@ -198,8 +198,10 @@ function AddStaffForm({
                 onChange={field.onChange}
                 placeholder="Pick a date of birth"
                 invalid={fieldState.invalid}
-                startMonth={new Date(1940, 0)}
+                startMonth={new Date(1900, 0)}
                 endMonth={new Date()}
+                allowManual
+                minDate="1900-01-01"
                 className={inputClass}
               />
               <FieldError errors={[fieldState.error]} className="text-xs" />

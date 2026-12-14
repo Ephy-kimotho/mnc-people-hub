@@ -114,6 +114,10 @@ function PaymentForm({
           <span>Outstanding</span>
           <span className="font-semibold">{formatCurrency(outstanding)}</span>
         </div>
+        <p className="text-xs text-muted-foreground">
+          Partial payments are allowed. The balance updates automatically and a
+          receipt is generated for each payment.
+        </p>
         <div className="grid gap-2">
           <FieldLabel htmlFor="rent-paid" className={labelClass}>
             Amount paid (KES)
