@@ -28,9 +28,11 @@ const roleTones: Record<RoleName, string> = {
   data_steward: "bg-amber-100 text-amber-900 dark:bg-amber-950/50 dark:text-amber-200",
 }
 
+const fallbackTone = "bg-muted text-muted-foreground"
+
 export function UserRoleBadge({ role }: { role: RoleName }) {
   return (
-    <Badge className={cn("capitalize", roleTones[role])}>
+    <Badge className={cn("capitalize", roleTones[role] ?? fallbackTone)}>
       {role.replaceAll("_", " ")}
     </Badge>
   )

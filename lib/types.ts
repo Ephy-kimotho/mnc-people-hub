@@ -23,12 +23,13 @@ export type StaffLocation = {
   staff_count: number
 }
 
-export type RoleName = "admin" | "manager" | "staff" | "data_steward"
+// Built-in roles plus any custom role created on the Roles page
+export type RoleName = string
 
 export type Role = {
   name: RoleName
   label: string
-  description: string
+  description: string | null
   created_at: string
 }
 

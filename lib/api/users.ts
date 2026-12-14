@@ -58,6 +58,33 @@ export async function fetchRoles() {
   return response.data
 }
 
+export type RoleValues = {
+  name: string
+  label: string
+  description?: string | null
+  permissions?: string[]
+}
+
+export async function createRole(values: RoleValues) {
+  const response = await axiosInstance.post<Role>("/auth/roles", values)
+  return response.data
+}
+
+export async function updateRole(
+  name: string,
+  values: { label?: string; description?: string | null }
+) {
+  const response = await axiosInstance.patch<Role>(
+    `/auth/roles/${encodeURIComponent(name)}`,
+    values
+  )
+  return response.data
+}
+
+export async function deleteRole(name: string) {
+  await axiosInstance.delete(`/auth/roles/${encodeURIComponent(name)}`)
+}
+
 export async function fetchPermissions() {
   const response = await axiosInstance.get<Permission[]>(
     "/auth/rbac/permissions"
